@@ -22,14 +22,13 @@ Scopes strictly to Blizzard UI elements (third-party addons like `Auctionator`, 
 
 ## Install & Develop
 ```bash
-# Sync addon to WoW Forever AddOns directory (Linux / Steam Proton)
-./scripts/install.sh
+make test      # Run off-client static checks (python3 + Pillow)
+make install   # Verify and sync GrimoireUI/ to WoW Forever AddOns directory
+make build     # Verify and package dist/GrimoireUI-<version>.zip
+make clean     # Remove dist/ and __pycache__/
 
-# Or override target directory
-./scripts/install.sh "/path/to/Interface/AddOns/GrimoireUI"
-
-# Run off-client static checks (requires python3 + Pillow)
-python3 scripts/verify_addon.py
+# Override target directory
+make install DEST="/path/to/Interface/AddOns/GrimoireUI"
 ```
 
 - Editing `.lua` files only requires `/reload` in-game.

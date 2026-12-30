@@ -4,5 +4,6 @@ __pycache__/
 Thumbs.db
 *.bak
 *.zip
+dist/
 scratch/
 raw/
