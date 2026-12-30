@@ -1,5 +1,6 @@
 -- Luacheck config for GrimoireUI (WoW Forever ## Interface: 16001 / Lua 5.1)
 std = "lua51"
+max_line_length = false
 
 ignore = {
     "212", -- unused argument (common in WoW event/hook callbacks)
@@ -8,6 +9,9 @@ ignore = {
 globals = {
     "GrimoireUI",
     "GrimoireUIDB",
+    "SLASH_GRIMOIREUI1",
+    "SLASH_GRIMOIREUI2",
+    "SlashCmdList",
 }
 
 read_globals = {
@@ -15,9 +19,10 @@ read_globals = {
     "BackdropTemplateMixin", "C_AddOns", "C_Timer", "CreateFrame",
     "EnumerateFrames", "EventUtil", "GameTooltip", "GetCursorPosition",
     "GetMinimapShape", "GetMouseFoci", "GetMouseFocus", "InCombatLockdown",
-    "IsAddOnLoaded", "ReloadUI", "SlashCmdList", "UIParent", "UISpecialFrames",
-    "UnitCreatureFamily", "UnitExists", "UnitGUID", "UnitIsUnit", "UnitName",
-    "hooksecurefunc", "issecretvalue", "RANGE_INDICATOR", "MICRO_BUTTONS",
+    "IsAddOnLoaded", "ReloadUI", "UIParent", "UISpecialFrames",
+    "UnitClassification", "UnitCreatureFamily", "UnitExists", "UnitGUID",
+    "UnitIsUnit", "UnitName", "hooksecurefunc", "issecretvalue",
+    "strsplit", "strtrim", "tinsert", "RANGE_INDICATOR", "MICRO_BUTTONS",
     "DEFAULT_CHAT_FRAME", "NORMAL_FONT_COLOR", "GameFontNormal",
     "GameFontNormalLarge", "GameFontHighlight", "GameFontHighlightSmall",
     "QuestInfoTitleHeader", "QuestInfoDescriptionHeader",

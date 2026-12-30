@@ -445,14 +445,14 @@ local function SkinBarChrome()
         if bars then
             for _, sb in ipairs(bars) do
                 if NS.IsSafeObject(sb) then
-                    local bar = sb.StatusBar
-                    if NS.IsSafeObject(bar) then
-                        NS.SkinStatusBar(bar, XP_FILL_COLOR)
-                        if not xpBackings[bar] and bar.CreateTexture then
-                            local bg = bar:CreateTexture(nil, "BACKGROUND", nil, -2)
-                            bg:SetAllPoints(bar)
+                    local sbar = sb.StatusBar
+                    if NS.IsSafeObject(sbar) then
+                        NS.SkinStatusBar(sbar, XP_FILL_COLOR)
+                        if not xpBackings[sbar] and sbar.CreateTexture then
+                            local bg = sbar:CreateTexture(nil, "BACKGROUND", nil, -2)
+                            bg:SetAllPoints(sbar)
                             bg:SetColorTexture(0.055, 0.042, 0.082, 0.88)
-                            xpBackings[bar] = bg
+                            xpBackings[sbar] = bg
                         end
                     end
                     local fill = sb.ExhaustionLevelFillBar
