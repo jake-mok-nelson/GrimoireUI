@@ -22,13 +22,16 @@ Scopes strictly to Blizzard UI elements (third-party addons like `Auctionator`, 
 
 ## Install & Develop
 ```bash
-make test      # Run off-client static checks (python3 + Pillow)
+make test      # Run off-client static checks (python3 + Pillow) and luacheck if installed
 make install   # Verify and sync GrimoireUI/ to WoW Forever AddOns directory
 make build     # Verify and package dist/GrimoireUI-<version>.zip
 make clean     # Remove dist/ and __pycache__/
 
 # Override target directory
 make install DEST="/path/to/Interface/AddOns/GrimoireUI"
+
+# Optional Lua 5.1 static linting (Ubuntu/Debian)
+sudo apt install -y lua-check lua5.1
 ```
 
 - Editing `.lua` files only requires `/reload` in-game.
@@ -36,5 +39,8 @@ make install DEST="/path/to/Interface/AddOns/GrimoireUI"
 
 ## Repo Layout
 - `GrimoireUI/` — Clean shipping addon folder (`.toc`, `.lua`, `.tga`, `.ttf` only)
+- `Makefile` — Test, install, package (`dist/`), and clean targets
+- `.luacheckrc` — Lua 5.1 + WoW Forever lint config (auto-run by `make test` when `luacheck` is installed)
+- `AGENTS.md` — Repo rules, architecture, and WoW Forever `16001` constraints
 - `scripts/install.sh` — Cleanly syncs `GrimoireUI/` into `Interface/AddOns/GrimoireUI`
-- `scripts/verify_addon.py` — Checks TGA format/alpha/8-slice orientation, static TTF headers, folder cleanliness, TOC case sensitivity, and `16001` Lua guardrails
+- `scripts/verify_addon.py` — Checks TGA format/alpha/8-slice orientation, static TTF headers, glyph coverage, folder cleanliness, TOC case sensitivity, and `16001` Lua guardrails
