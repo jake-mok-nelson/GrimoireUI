@@ -1,0 +1,10 @@
+package-as: GrimoireUI
+
+move-folders:
+  GrimoireUI/GrimoireUI: GrimoireUI
+
+ignore:
+  - .gitignore
+  - .pkgmeta
+  - README.md
+  - scripts

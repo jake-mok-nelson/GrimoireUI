@@ -1,0 +1,911 @@
+local ADDON_NAME, NS = ...
+GrimoireUI = NS
+NS.Name = ADDON_NAME or "GrimoireUI"
+NS.Version = "1.0.0"
+
+---------------------------------------------------------------------------
+-- Shadow / Soul Shard Palette
+---------------------------------------------------------------------------
+
+NS.Palette = {
+    bgPrimary  = { 0.051, 0.039, 0.071, 0.94 }, -- #0D0A12
+    bgInset    = { 0.086, 0.067, 0.122, 0.90 }, -- #16111F
+    ironTint   = { 0.227, 0.200, 0.278, 1.00 }, -- #3A3347
+    silverEdge = { 0.427, 0.384, 0.490, 1.00 }, -- #6D627D
+    amethyst   = { 0.608, 0.365, 0.898, 1.00 }, -- #9B5DE5
+    voidViolet = { 0.369, 0.169, 0.592, 1.00 }, -- #5E2B97
+    boneText   = { 0.902, 0.863, 0.941, 1.00 }, -- #E6DCF0
+    ashText    = { 0.808, 0.780, 0.839, 1.00 }, -- #CEC7D6
+    smokeText   = { 0.478, 0.439, 0.533, 1.00 }, -- #7A7088
+    crimson     = { 0.722, 0.161, 0.239, 1.00 }, -- #B8293D
+    healthGreen = { 0.161, 0.639, 0.361, 1.00 }, -- #29A35C
+}
+
+local TEX_ROOT = "Interface\\AddOns\\GrimoireUI\\Media\\Textures\\"
+local FONT_ROOT = "Interface\\AddOns\\GrimoireUI\\Media\\Fonts\\"
+
+function NS.FormatTexturePath(name)
+    local clean = tostring(name or ""):gsub("%.tga$", "")
+    return TEX_ROOT .. clean
+end
+
+NS.Media = {
+    GothicBorder  = NS.FormatTexturePath("GothicBorder"),
+    GrimoireBg    = NS.FormatTexturePath("GrimoireBg"),
+    EndCapLeft    = NS.FormatTexturePath("EndCap_Left"),
+    EndCapRight   = NS.FormatTexturePath("EndCap_Right"),
+    ButtonFrame   = NS.FormatTexturePath("ButtonFrame"),
+    ButtonGlow    = NS.FormatTexturePath("ButtonGlow"),
+    MinimapRing   = NS.FormatTexturePath("MinimapRing"),
+    UnitFrameRing = NS.FormatTexturePath("UnitFrameRing"),
+    EliteWings    = NS.FormatTexturePath("EliteWings"),
+    StatusBar          = NS.FormatTexturePath("StatusBar"),
+    CloseBtn           = NS.FormatTexturePath("CloseBtn"),
+    MinimapIcon        = NS.FormatTexturePath("MinimapIcon"),
+    PortraitImp        = NS.FormatTexturePath("Portrait_Imp"),
+    PortraitVoidwalker = NS.FormatTexturePath("Portrait_Voidwalker"),
+    PortraitSuccubus   = NS.FormatTexturePath("Portrait_Succubus"),
+    PortraitFelDemon   = NS.FormatTexturePath("Portrait_FelDemon"),
+    Fonts = {
+        Header = FONT_ROOT .. "GothicHeader.ttf",
+        Body   = FONT_ROOT .. "GothicBody.ttf",
+    },
+}
+
+---------------------------------------------------------------------------
+-- Defaults & SavedVariables
+---------------------------------------------------------------------------
+
+NS.Defaults = {
+    enabled = true,
+    minimapAngle = 225,
+    modules = {
+        fonts      = true,
+        actionBars = true,
+        unitFrames = true,
+        minimap    = true,
+        tooltips   = true,
+        chat       = true,
+        panels     = true,
+        endCaps        = true,
+        demonPortraits = true,
+        castBar        = "auto", -- "auto" skips Blizzard castbar when OpulentCastingBars is loaded
+    },
+}
+
+local CANONICAL_MODULES = {
+    fonts      = "fonts",
+    font       = "fonts",
+    actionbars = "actionBars",
+    actionbar  = "actionBars",
+    bars       = "actionBars",
+    unitframes = "unitFrames",
+    unitframe  = "unitFrames",
+    units      = "unitFrames",
+    minimap    = "minimap",
+    map        = "minimap",
+    tooltips   = "tooltips",
+    tooltip    = "tooltips",
+    chat       = "chat",
+    panels     = "panels",
+    panel      = "panels",
+    windows    = "panels",
+    endcaps        = "endCaps",
+    endcap         = "endCaps",
+    gargoyles      = "endCaps",
+    demonportraits = "demonPortraits",
+    demons         = "demonPortraits",
+    petportraits   = "demonPortraits",
+    castbar        = "castBar",
+}
+
+---------------------------------------------------------------------------
+-- Pure Helpers (Unit-Testable)
+---------------------------------------------------------------------------
+
+function NS.UnpackColor(c, alphaOverride)
+    if type(c) ~= "table" then
+        return 1, 1, 1, alphaOverride or 1
+    end
+    return c[1] or 1, c[2] or 1, c[3] or 1, alphaOverride or c[4] or 1
+end
+
+function NS.NormalizeToggleKey(raw)
+    if type(raw) ~= "string" then
+        return nil
+    end
+    local key = raw:lower():gsub("[%s_%-]", "")
+    return CANONICAL_MODULES[key]
+end
+
+function NS.BuildBackdropSpec(edgeSize, inset)
+    local es = tonumber(edgeSize) or 16
+    local ins = tonumber(inset) or 4
+    return {
+        bgFile   = NS.Media.GrimoireBg,
+        edgeFile = NS.Media.GothicBorder,
+        tile     = true,
+        tileSize = 256,
+        edgeSize = es,
+        insets   = { left = ins, right = ins, top = ins, bottom = ins },
+    }
+end
+
+local DEMON_FAMILY_MAP = {
+    imp        = "PortraitImp",
+    ["fel imp"] = "PortraitImp",
+    voidwalker = "PortraitVoidwalker",
+    voidlord   = "PortraitVoidwalker",
+    succubus   = "PortraitSuccubus",
+    sayaad     = "PortraitSuccubus",
+    incubus    = "PortraitSuccubus",
+    shivarra   = "PortraitSuccubus",
+    felguard   = "PortraitFelDemon",
+    wrathguard = "PortraitFelDemon",
+    doomguard  = "PortraitFelDemon",
+    infernal   = "PortraitFelDemon",
+}
+
+function NS.ResolveDemonPortraitKey(family)
+    if type(family) ~= "string" then
+        return nil
+    end
+    if issecretvalue ~= nil and issecretvalue(family) then
+        return nil
+    end
+    local key = family:lower():gsub("^%s+", ""):gsub("%s+$", "")
+    return DEMON_FAMILY_MAP[key]
+end
+
+function NS.IsDarkInkColor(r, g, b)
+    if issecretvalue ~= nil and (issecretvalue(r) or issecretvalue(g) or issecretvalue(b)) then
+        return false
+    end
+    if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then
+        return false
+    end
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 0.45
+end
+
+local ENDCAP_FILE_IDS = {
+    [136409] = true, -- UI-MainMenuBar-EndCap-Dwarf
+    [136410] = true, -- UI-MainMenuBar-EndCap-Human
+}
+
+function NS.IsEndCapTextureMatch(atlas, name, texVal, parentName)
+    if issecretvalue ~= nil then
+        if issecretvalue(atlas) or issecretvalue(name) or issecretvalue(texVal) or issecretvalue(parentName) then
+            return false
+        end
+    end
+    if type(texVal) == "number" and ENDCAP_FILE_IDS[texVal] then
+        return true
+    end
+    local texStr = texVal ~= nil and tostring(texVal) or ""
+    if texStr == "136409" or texStr == "136410" then
+        return true
+    end
+    local combined = (tostring(atlas or "") .. " " .. tostring(name or "") .. " " .. texStr .. " " .. tostring(parentName or "")):lower()
+    return combined:find("gryphon", 1, true) ~= nil
+        or combined:find("wyvern", 1, true) ~= nil
+        or combined:find("endcap", 1, true) ~= nil
+        or combined:find("end-cap", 1, true) ~= nil
+end
+
+function NS.IsBottomEndCapGeometry(l, r, b, t, btn1Left, midX)
+    if issecretvalue ~= nil and (issecretvalue(l) or issecretvalue(r) or issecretvalue(b) or issecretvalue(t) or issecretvalue(btn1Left) or issecretvalue(midX)) then
+        return nil
+    end
+    if type(l) ~= "number" or type(r) ~= "number" or type(b) ~= "number" or type(t) ~= "number"
+        or type(btn1Left) ~= "number" or type(midX) ~= "number" then
+        return nil
+    end
+    local w = r - l
+    local h = t - b
+    if b < -40 or b > 45 then
+        return nil
+    end
+    if w < 75 or w > 190 or h < 75 or h > 190 then
+        return nil
+    end
+    local aspect = w / h
+    if aspect < 0.65 or aspect > 1.55 then
+        return nil
+    end
+    local cx = (l + r) * 0.5
+    local halfSpan = midX - btn1Left
+    if cx < midX and r >= btn1Left - 60 and r <= btn1Left + 45 then
+        return "left"
+    end
+    if cx > midX and halfSpan > 100 and l >= (midX + halfSpan) - 80 and l <= (midX + halfSpan) + 120 then
+        return "right"
+    end
+    return nil
+end
+
+function NS.QueuePush(queue, order, key, fn)
+    if type(queue) ~= "table" or type(order) ~= "table" or key == nil or type(fn) ~= "function" then
+        return false
+    end
+    if queue[key] == nil then
+        order[#order + 1] = key
+    end
+    queue[key] = fn
+    return true
+end
+
+function NS.IsModuleEnabled(name)
+    if not GrimoireUIDB or not GrimoireUIDB.enabled then
+        return false
+    end
+    local m = GrimoireUIDB.modules
+    if not m then
+        return false
+    end
+    local v = m[name]
+    if v == nil then
+        return false
+    end
+    return v ~= false
+end
+
+function NS.ShouldSkinCastBar()
+    if not NS.IsModuleEnabled("unitFrames") then
+        return false
+    end
+    local mode = GrimoireUIDB and GrimoireUIDB.modules and GrimoireUIDB.modules.castBar
+    if mode == true then
+        return true
+    elseif mode == false then
+        return false
+    end
+    local loaded = false
+    if C_AddOns and C_AddOns.IsAddOnLoaded then
+        loaded = C_AddOns.IsAddOnLoaded("OpulentCastingBars") and true or false
+    elseif IsAddOnLoaded then
+        loaded = IsAddOnLoaded("OpulentCastingBars") and true or false
+    end
+    return not loaded
+end
+
+local function CopyDefaults(dst, src)
+    for k, v in pairs(src) do
+        if type(v) == "table" then
+            if type(dst[k]) ~= "table" then
+                dst[k] = {}
+            end
+            CopyDefaults(dst[k], v)
+        elseif dst[k] == nil then
+            dst[k] = v
+        end
+    end
+end
+
+function NS.Print(msg)
+    local prefix = "|cff9b5de5Grimoire|r|cffe6dcf0UI|r: "
+    if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.AddMessage then
+        DEFAULT_CHAT_FRAME:AddMessage(prefix .. tostring(msg))
+    end
+end
+
+NS._errors = {}
+local errorSeen = {}
+
+function NS.RecordError(source, err)
+    local msg = tostring(source or "hook") .. ": " .. tostring(err)
+    if not errorSeen[msg] then
+        errorSeen[msg] = 1
+        if #NS._errors < 10 then
+            NS._errors[#NS._errors + 1] = msg
+        end
+        NS.Print("|cffb8293dHook error|r (" .. msg .. ")")
+    else
+        errorSeen[msg] = errorSeen[msg] + 1
+    end
+end
+
+---------------------------------------------------------------------------
+-- Combat Lockdown Deferral Queue
+---------------------------------------------------------------------------
+
+local combatQueue = {}
+local combatOrder = {}
+
+function NS:RunOutOfCombat(key, fn)
+    if InCombatLockdown and InCombatLockdown() then
+        NS.QueuePush(combatQueue, combatOrder, key, fn)
+        return false
+    end
+    local ok, err = pcall(fn)
+    if not ok then
+        NS.Print("|cffb8293dError|r (" .. tostring(key) .. "): " .. tostring(err))
+    end
+    return ok
+end
+
+local function FlushCombatQueue()
+    if #combatOrder == 0 then
+        return
+    end
+    local keys = combatOrder
+    local fns = combatQueue
+    combatOrder = {}
+    combatQueue = {}
+    for i = 1, #keys do
+        local k = keys[i]
+        local fn = fns[k]
+        if fn then
+            local ok, err = pcall(fn)
+            if not ok then
+                NS.Print("|cffb8293dDeferred error|r (" .. tostring(k) .. "): " .. tostring(err))
+            end
+        end
+    end
+end
+
+---------------------------------------------------------------------------
+-- Module Registry
+---------------------------------------------------------------------------
+
+local modules = {}
+local moduleOrder = {}
+
+function NS:RegisterModule(name, initFn)
+    if not modules[name] then
+        moduleOrder[#moduleOrder + 1] = name
+    end
+    modules[name] = initFn
+end
+
+local function InitModules()
+    for i = 1, #moduleOrder do
+        local name = moduleOrder[i]
+        local fn = modules[name]
+        if fn and NS.IsModuleEnabled(name) then
+            local ok, err = pcall(fn, NS)
+            if not ok then
+                NS.Print("|cffb8293dModule error|r [" .. tostring(name) .. "]: " .. tostring(err))
+            end
+        end
+    end
+end
+
+---------------------------------------------------------------------------
+-- Frame Inspector (/grimoire inspect)
+---------------------------------------------------------------------------
+
+local function GetMouseoverFrame()
+    if GetMouseFoci then
+        local foci = GetMouseFoci()
+        if type(foci) == "table" and foci[1] then
+            return foci[1]
+        end
+    end
+    if GetMouseFocus then
+        return GetMouseFocus()
+    end
+    return nil
+end
+
+function NS:InspectMouseover()
+    local f = GetMouseoverFrame()
+    if not f then
+        NS.Print("No frame under cursor.")
+        return
+    end
+    local isForbidden = f.IsForbidden and f:IsForbidden()
+    if isForbidden then
+        NS.Print("Cursor frame is forbidden.")
+        return
+    end
+    local name = (f.GetName and f:GetName()) or "<unnamed>"
+    local parent = f.GetParent and f:GetParent()
+    local pname = (parent and not (parent.IsForbidden and parent:IsForbidden()) and parent.GetName and parent:GetName()) or "<none>"
+    local otype = (f.GetObjectType and f:GetObjectType()) or "?"
+    local hasNS = f.NineSlice ~= nil and "yes" or "no"
+    local texCount = 0
+    local sampleTex = {}
+    if f.GetRegions then
+        local regions = { f:GetRegions() }
+        for i = 1, #regions do
+            local r = regions[i]
+            if r and r.GetObjectType and r:GetObjectType() == "Texture" then
+                texCount = texCount + 1
+                if #sampleTex < 2 then
+                    local atlas = r.GetAtlas and r:GetAtlas()
+                    local rn = r.GetName and r:GetName()
+                    local tx = atlas or rn or tostring((r.GetTexture and r:GetTexture()) or "?")
+                    sampleTex[#sampleTex + 1] = tostring(tx)
+                end
+            end
+        end
+    end
+    local extra = #sampleTex > 0 and (" | sample=" .. table.concat(sampleTex, ", ")) or ""
+    NS.Print(string.format("Inspect: %s (%s) | parent=%s | NineSlice=%s | textures=%d%s", tostring(name), tostring(otype), tostring(pname), hasNS, texCount, extra))
+end
+
+---------------------------------------------------------------------------
+-- Self-Tests (/grimoire test)
+---------------------------------------------------------------------------
+
+function NS:RunSelfTests()
+    local total, passed = 0, 0
+    local function test(label, fn)
+        total = total + 1
+        local ok, err = pcall(fn)
+        if ok then
+            passed = passed + 1
+        else
+            NS.Print("|cffb8293dFAIL|r [" .. label .. "]: " .. tostring(err))
+        end
+    end
+
+    test("UnpackColor returns RGBA", function()
+        local r, g, b, a = NS.UnpackColor(NS.Palette.amethyst)
+        assert(math.abs(r - 0.608) < 0.001 and math.abs(g - 0.365) < 0.001 and math.abs(b - 0.898) < 0.001 and a == 1.0)
+        local _, _, _, ao = NS.UnpackColor(NS.Palette.bgPrimary, 0.5)
+        assert(ao == 0.5)
+    end)
+
+    test("NormalizeToggleKey maps aliases", function()
+        assert(NS.NormalizeToggleKey("action-bars") == "actionBars")
+        assert(NS.NormalizeToggleKey("UnitFrames") == "unitFrames")
+        assert(NS.NormalizeToggleKey("END CAPS") == "endCaps")
+        assert(NS.NormalizeToggleKey("gargoyles") == "endCaps")
+        assert(NS.NormalizeToggleKey("cast_bar") == "castBar")
+        assert(NS.NormalizeToggleKey("nonexistent") == nil)
+    end)
+
+    test("FormatTexturePath strips .tga", function()
+        local p = NS.FormatTexturePath("GothicBorder.tga")
+        assert(p == "Interface\\AddOns\\GrimoireUI\\Media\\Textures\\GothicBorder", p)
+        assert(NS.FormatTexturePath("CloseBtn") == "Interface\\AddOns\\GrimoireUI\\Media\\Textures\\CloseBtn")
+    end)
+
+    test("BuildBackdropSpec uses Grimoire assets", function()
+        local spec = NS.BuildBackdropSpec(20, 5)
+        assert(spec.bgFile == NS.Media.GrimoireBg)
+        assert(spec.edgeFile == NS.Media.GothicBorder)
+        assert(spec.edgeSize == 20 and spec.insets.left == 5 and spec.insets.bottom == 5)
+        assert(spec.tile == true and spec.tileSize == 256)
+    end)
+
+    test("QueuePush deduplicates FIFO", function()
+        local q, o = {}, {}
+        local first = function() return 1 end
+        local second = function() return 2 end
+        assert(NS.QueuePush(q, o, "a", first) == true)
+        assert(NS.QueuePush(q, o, "b", second) == true)
+        assert(NS.QueuePush(q, o, "a", second) == true)
+        assert(#o == 2 and o[1] == "a" and o[2] == "b")
+        assert(q["a"]() == 2)
+    end)
+
+    test("ResolveDemonPortraitKey maps Warlock demons only", function()
+        assert(NS.ResolveDemonPortraitKey("Imp") == "PortraitImp")
+        assert(NS.ResolveDemonPortraitKey("Voidwalker") == "PortraitVoidwalker")
+        assert(NS.ResolveDemonPortraitKey("Sayaad") == "PortraitSuccubus")
+        assert(NS.ResolveDemonPortraitKey("Succubus") == "PortraitSuccubus")
+        assert(NS.ResolveDemonPortraitKey("Incubus") == "PortraitSuccubus")
+        assert(NS.ResolveDemonPortraitKey("Felhunter") == nil)
+        assert(NS.ResolveDemonPortraitKey("Felguard") == "PortraitFelDemon")
+        assert(NS.ResolveDemonPortraitKey("Infernal") == "PortraitFelDemon")
+        assert(NS.ResolveDemonPortraitKey("Wolf") == nil)
+        assert(NS.ResolveDemonPortraitKey(nil) == nil)
+    end)
+
+    test("IsDarkInkColor detects parchment ink only", function()
+        assert(NS.IsDarkInkColor(0.0, 0.0, 0.0) == true)
+        assert(NS.IsDarkInkColor(0.18, 0.10, 0.04) == true)
+        assert(NS.IsDarkInkColor(NS.UnpackColor(NS.Palette.boneText)) == false)
+        assert(NS.IsDarkInkColor(NS.UnpackColor(NS.Palette.ashText)) == false)
+        assert(NS.IsDarkInkColor(0.16, 0.78, 0.36) == false)
+    end)
+
+    test("IsEndCapTextureMatch matches FileDataIDs and keywords", function()
+        assert(NS.IsEndCapTextureMatch(nil, nil, 136409, nil) == true)
+        assert(NS.IsEndCapTextureMatch(nil, nil, 136410, nil) == true)
+        assert(NS.IsEndCapTextureMatch("hud-MainMenuBar-gryphon", nil, nil, nil) == true)
+        assert(NS.IsEndCapTextureMatch(nil, nil, nil, "EndCaps") == true)
+        assert(NS.IsEndCapTextureMatch(nil, nil, "Interface\\Icons\\INV_Misc_Bag_08", nil) == false)
+        assert(NS.IsEndCapTextureMatch(nil, nil, nil, nil) == false)
+    end)
+
+    test("IsBottomEndCapGeometry detects bottom flanking end-caps", function()
+        local btn1Left, midX = 456, 960
+        assert(NS.IsBottomEndCapGeometry(350, 478, 0, 128, btn1Left, midX) == "left")
+        assert(NS.IsBottomEndCapGeometry(1442, 1570, 0, 128, btn1Left, midX) == "right")
+        assert(NS.IsBottomEndCapGeometry(456, 492, 6, 42, btn1Left, midX) == nil)
+        assert(NS.IsBottomEndCapGeometry(10, 410, 20, 220, btn1Left, midX) == nil)
+        assert(NS.IsBottomEndCapGeometry(350, 478, 300, 428, btn1Left, midX) == nil)
+    end)
+
+    test("SafeIsShown and SafeString handle stubs and nil", function()
+        assert(NS.SafeIsShown(nil, false) == false)
+        assert(NS.SafeIsShown({ IsShown = function() return true end }, false) == true)
+        assert(NS.SafeIsShown({ IsShown = function() return false end }, false) == false)
+        assert(NS.SafeString(nil) == "")
+        assert(NS.SafeString("EndCap") == "EndCap")
+        assert(NS.SafeString(136409) == "136409")
+    end)
+
+    NS.Print(string.format("PASS (%d/%d tests)", passed, total))
+    return passed == total
+end
+
+---------------------------------------------------------------------------
+-- Compact Gothic Config Popup (/grimoire)
+---------------------------------------------------------------------------
+
+local configFrame
+
+local MODULE_GROUPS = {
+    {
+        header = "Typography & Chrome",
+        items = {
+            { key = "fonts",      label = "Gothic Fonts & Bone Text" },
+            { key = "actionBars", label = "Action Bars & Iron Borders" },
+            { key = "endCaps",    label = "Gargoyle End-Caps" },
+        },
+    },
+    {
+        header = "Unit Frames & Map",
+        items = {
+            { key = "unitFrames",     label = "Unit Frames & Elite Wings" },
+            { key = "demonPortraits", label = "Gothic Demon Pet Avatars" },
+            { key = "minimap",        label = "Minimap Gothic Ring" },
+        },
+    },
+    {
+        header = "UI & Panels",
+        items = {
+            { key = "tooltips", label = "Tooltips" },
+            { key = "chat",     label = "Chat & Popups" },
+            { key = "panels",   label = "Blizzard Panels & Bags" },
+        },
+    },
+}
+
+function NS:ToggleConfigFrame()
+    if configFrame then
+        if configFrame:IsShown() then
+            configFrame:Hide()
+        else
+            configFrame:Show()
+        end
+        return
+    end
+
+    local P = NS.Palette
+    local bt = NS.GetBackdropTemplate and NS.GetBackdropTemplate() or nil
+    local f = CreateFrame("Frame", "GrimoireUIConfigFrame", UIParent, bt)
+    f:SetSize(320, 462)
+    f:SetPoint("CENTER")
+    f:SetFrameStrata("DIALOG")
+    f:EnableMouse(true)
+    f:SetMovable(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", f.StartMoving)
+    f:SetScript("OnDragStop", f.StopMovingOrSizing)
+    f:SetClampedToScreen(true)
+    if _G.UISpecialFrames then
+        table.insert(_G.UISpecialFrames, "GrimoireUIConfigFrame")
+    end
+
+    if f.SetBackdrop then
+        f:SetBackdrop(NS.BuildBackdropSpec(14, 4))
+        f:SetBackdropColor(NS.UnpackColor(NS.BgSlate))
+        f:SetBackdropBorderColor(NS.UnpackColor(NS.BorderIron))
+    end
+
+    -- Recessed gothic header strip matching reading panels
+    local strip = f:CreateTexture(nil, "ARTWORK", nil, 1)
+    strip:SetColorTexture(0.11, 0.085, 0.155, 0.94)
+    strip:SetPoint("TOPLEFT", f, "TOPLEFT", 5, -5)
+    strip:SetPoint("TOPRIGHT", f, "TOPRIGHT", -5, -5)
+    strip:SetHeight(34)
+
+    local rule = f:CreateTexture(nil, "OVERLAY", nil, 2)
+    rule:SetHeight(1)
+    rule:SetPoint("TOPLEFT", strip, "BOTTOMLEFT", 4, 0)
+    rule:SetPoint("TOPRIGHT", strip, "BOTTOMRIGHT", -4, 0)
+    rule:SetColorTexture(NS.UnpackColor(P.voidViolet, 0.90))
+
+    local crest = f:CreateTexture(nil, "OVERLAY", nil, 3)
+    crest:SetSize(18, 18)
+    crest:SetPoint("LEFT", strip, "LEFT", 12, 0)
+    crest:SetTexture(NS.Media.MinimapIcon)
+
+    local title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    title:SetPoint("LEFT", crest, "RIGHT", 7, 0)
+    title:SetFont(NS.Media.Fonts.Header, 18, "")
+    title:SetShadowColor(0, 0, 0, 0.95)
+    title:SetShadowOffset(1, -1)
+    title:SetText("|cff9b5de5Grimoire|r|cffe6dcf0UI|r")
+
+    local close = CreateFrame("Button", nil, f)
+    close:SetSize(20, 20)
+    close:SetPoint("RIGHT", strip, "RIGHT", -8, 0)
+    local closePlate = CreateFrame("Frame", nil, close, bt)
+    closePlate:SetAllPoints(close)
+    closePlate:SetFrameLevel(math.max(0, (close:GetFrameLevel() or 2) - 1))
+    closePlate:EnableMouse(false)
+    if closePlate.SetBackdrop then
+        closePlate:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
+        closePlate:SetBackdropColor(0.11, 0.085, 0.16, 0.92)
+        closePlate:SetBackdropBorderColor(NS.UnpackColor(P.silverEdge, 0.65))
+    end
+    local closeTex = close:CreateTexture(nil, "OVERLAY")
+    closeTex:SetSize(12, 12)
+    closeTex:SetPoint("CENTER")
+    closeTex:SetTexture(NS.Media.CloseBtn)
+    closeTex:SetVertexColor(NS.UnpackColor(P.silverEdge))
+    close:SetScript("OnEnter", function()
+        closeTex:SetVertexColor(NS.UnpackColor(P.crimson))
+        if closePlate.SetBackdropBorderColor then
+            closePlate:SetBackdropBorderColor(NS.UnpackColor(P.crimson, 0.9))
+        end
+    end)
+    close:SetScript("OnLeave", function()
+        closeTex:SetVertexColor(NS.UnpackColor(P.silverEdge))
+        if closePlate.SetBackdropBorderColor then
+            closePlate:SetBackdropBorderColor(NS.UnpackColor(P.silverEdge, 0.65))
+        end
+    end)
+    close:SetScript("OnClick", function() f:Hide() end)
+
+    local sub = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    sub:SetPoint("TOPLEFT", f, "TOPLEFT", 18, -48)
+    sub:SetFont(NS.Media.Fonts.Body, 11, "")
+    sub:SetTextColor(NS.UnpackColor(P.smokeText))
+    sub:SetText("Shadow / Soul Shard  ·  v" .. NS.Version .. "  (reload applies)")
+
+    -- Lifted slate pane with hairline border & amethyst corner L-ticks
+    local pane = CreateFrame("Frame", nil, f, bt)
+    pane:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -68)
+    pane:SetPoint("TOPRIGHT", f, "TOPRIGHT", -16, -68)
+    pane:SetHeight(300)
+    if pane.SetBackdrop then
+        pane:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
+        pane:SetBackdropColor(NS.UnpackColor(NS.PaneBg))
+        pane:SetBackdropBorderColor(NS.UnpackColor(NS.PaneEdge))
+    end
+    NS.AddCornerTicks(pane, P.amethyst, 7)
+
+    local dirty = false
+    local reloadBtn, reloadLbl
+
+    local function MarkDirty()
+        dirty = true
+        sub:SetTextColor(NS.UnpackColor(NS.SectionHeader))
+        sub:SetText("Changes pending  ·  Click Reload UI to apply")
+        if reloadBtn and reloadBtn.SetBackdropBorderColor then
+            reloadBtn:SetBackdropBorderColor(NS.UnpackColor(P.amethyst))
+            reloadBtn:SetBackdropColor(0.18, 0.10, 0.28, 0.96)
+        end
+        if reloadLbl then
+            reloadLbl:SetText("Reload UI *")
+        end
+    end
+
+    local y = -10
+    for g = 1, #MODULE_GROUPS do
+        local group = MODULE_GROUPS[g]
+        local hdr = pane:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        hdr:SetPoint("TOPLEFT", pane, "TOPLEFT", 12, y)
+        hdr:SetFont(NS.Media.Fonts.Header, 12, "")
+        hdr:SetTextColor(NS.UnpackColor(NS.SectionHeader))
+        hdr:SetText(group.header)
+
+        local sep = pane:CreateTexture(nil, "ARTWORK")
+        sep:SetHeight(1)
+        sep:SetPoint("TOPLEFT", pane, "TOPLEFT", 12, y - 15)
+        sep:SetPoint("TOPRIGHT", pane, "TOPRIGHT", -12, y - 15)
+        sep:SetColorTexture(NS.UnpackColor(P.voidViolet, 0.50))
+        y = y - 20
+
+        for i = 1, #group.items do
+            local info = group.items[i]
+            local row = CreateFrame("Button", "GrimoireUICB_" .. info.key, pane)
+            row:SetPoint("TOPLEFT", pane, "TOPLEFT", 8, y)
+            row:SetPoint("TOPRIGHT", pane, "TOPRIGHT", -8, y)
+            row:SetHeight(22)
+
+            local hover = row:CreateTexture(nil, "BACKGROUND")
+            hover:SetAllPoints(row)
+            hover:SetColorTexture(NS.UnpackColor(P.amethyst, 0.12))
+            hover:Hide()
+
+            local box = CreateFrame("Frame", nil, row, bt)
+            box:SetSize(14, 14)
+            box:SetPoint("LEFT", row, "LEFT", 6, 0)
+            box:EnableMouse(false)
+            if box.SetBackdrop then
+                box:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
+                box:SetBackdropColor(0.058, 0.044, 0.082, 0.98)
+            end
+
+            -- Inner Soul Shard gem pip (zero font-glyph dependency)
+            local pip = box:CreateTexture(nil, "OVERLAY")
+            pip:SetSize(8, 8)
+            pip:SetPoint("CENTER")
+            pip:SetColorTexture(NS.UnpackColor(P.amethyst, 1.0))
+
+            local lbl = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            lbl:SetPoint("LEFT", box, "RIGHT", 9, 0)
+            lbl:SetFont(NS.Media.Fonts.Body, 12, "")
+            lbl:SetText(info.label)
+
+            local function SyncRow(isHover)
+                local on = GrimoireUIDB.modules[info.key] and true or false
+                pip:SetShown(on)
+                lbl:SetTextColor(NS.UnpackColor(on and P.boneText or P.smokeText))
+                if box.SetBackdropBorderColor then
+                    if isHover or on then
+                        box:SetBackdropBorderColor(NS.UnpackColor(on and P.amethyst or P.silverEdge, isHover and 1.0 or 0.85))
+                    else
+                        box:SetBackdropBorderColor(NS.UnpackColor(P.silverEdge, 0.55))
+                    end
+                end
+            end
+            SyncRow(false)
+
+            row:SetScript("OnEnter", function()
+                hover:Show()
+                SyncRow(true)
+            end)
+            row:SetScript("OnLeave", function()
+                hover:Hide()
+                SyncRow(false)
+            end)
+            row:SetScript("OnClick", function()
+                GrimoireUIDB.modules[info.key] = not (GrimoireUIDB.modules[info.key] and true or false)
+                SyncRow(true)
+                MarkDirty()
+            end)
+            y = y - 22
+        end
+        y = y - 10
+    end
+
+    local function MakeFlatBtn(text, w, h, borderColor)
+        local b = CreateFrame("Button", nil, f, bt)
+        b:SetSize(w, h)
+        local bc = borderColor or P.silverEdge
+        if b.SetBackdrop then
+            b:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
+            b:SetBackdropColor(NS.UnpackColor(NS.PaneBg))
+            b:SetBackdropBorderColor(NS.UnpackColor(bc, 0.85))
+        end
+        local t = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        t:SetPoint("CENTER")
+        t:SetFont(NS.Media.Fonts.Body, 12, "")
+        t:SetTextColor(NS.UnpackColor(P.boneText))
+        t:SetText(text)
+        b:SetScript("OnEnter", function()
+            if b.SetBackdropBorderColor then
+                b:SetBackdropBorderColor(NS.UnpackColor(P.amethyst, 1.0))
+                b:SetBackdropColor(0.145, 0.105, 0.210, 0.96)
+            end
+        end)
+        b:SetScript("OnLeave", function()
+            local isDirtyReload = (b == reloadBtn and dirty)
+            if b.SetBackdropBorderColor then
+                b:SetBackdropBorderColor(NS.UnpackColor(isDirtyReload and P.amethyst or bc, 0.85))
+                if isDirtyReload then
+                    b:SetBackdropColor(0.18, 0.10, 0.28, 0.96)
+                else
+                    b:SetBackdropColor(NS.UnpackColor(NS.PaneBg))
+                end
+            end
+        end)
+        return b, t
+    end
+
+    -- Castbar mode button (auto / on / off) with hover feedback
+    local castBtn, castLbl = MakeFlatBtn("", 288, 26, P.voidViolet)
+    castBtn:SetPoint("TOPLEFT", pane, "BOTTOMLEFT", 0, -10)
+    local function UpdateCastLabel()
+        local m = GrimoireUIDB.modules.castBar
+        local txt = m == "auto" and "Auto (skip if OpulentCastingBars)" or (m and "Always On" or "Off")
+        castLbl:SetText("Blizzard Castbar: |cff9b5de5" .. txt .. "|r")
+    end
+    UpdateCastLabel()
+    castBtn:SetScript("OnClick", function()
+        local m = GrimoireUIDB.modules.castBar
+        if m == "auto" then
+            GrimoireUIDB.modules.castBar = true
+        elseif m == true then
+            GrimoireUIDB.modules.castBar = false
+        else
+            GrimoireUIDB.modules.castBar = "auto"
+        end
+        UpdateCastLabel()
+        MarkDirty()
+    end)
+
+    reloadBtn, reloadLbl = MakeFlatBtn("Reload UI", 139, 28, P.silverEdge)
+    reloadBtn:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 16, 16)
+    reloadBtn:SetScript("OnClick", function() ReloadUI() end)
+
+    local testBtn = MakeFlatBtn("Run Tests", 139, 28, P.silverEdge)
+    testBtn:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -16, 16)
+    testBtn:SetScript("OnClick", function() NS:RunSelfTests() end)
+
+    if UISpecialFrames then
+        tinsert(UISpecialFrames, "GrimoireUIConfigFrame")
+    end
+    configFrame = f
+    f:Show()
+end
+
+---------------------------------------------------------------------------
+-- Slash Commands & Lifecycle Events
+---------------------------------------------------------------------------
+
+SLASH_GRIMOIREUI1 = "/grimoire"
+SLASH_GRIMOIREUI2 = "/gui"
+SlashCmdList["GRIMOIREUI"] = function(msg)
+    local cmd, arg = strsplit(" ", strtrim(msg or ""), 2)
+    cmd = (cmd or ""):lower()
+    arg = strtrim(arg or "")
+
+    if cmd == "" or cmd == "config" or cmd == "options" then
+        NS:ToggleConfigFrame()
+    elseif cmd == "test" then
+        NS:RunSelfTests()
+    elseif cmd == "inspect" then
+        NS:InspectMouseover()
+    elseif cmd == "bars" then
+        if NS.DumpActionBarDebug then
+            NS.DumpActionBarDebug()
+        else
+            NS.Print("ActionBars module not active.")
+        end
+    elseif cmd == "errors" then
+        if #NS._errors == 0 then
+            NS.Print("No GrimoireUI hook errors recorded.")
+        else
+            for i = 1, #NS._errors do
+                NS.Print(i .. ". " .. NS._errors[i])
+            end
+        end
+    elseif cmd == "toggle" then
+        local key = NS.NormalizeToggleKey(arg)
+        if not key then
+            NS.Print("Unknown module '" .. arg .. "'. Valid: fonts, actionBars, endCaps, unitFrames, castBar, minimap, tooltips, chat, panels.")
+            return
+        end
+        local cur = GrimoireUIDB.modules[key]
+        if key == "castBar" then
+            GrimoireUIDB.modules[key] = (cur == "auto" and true) or (cur == true and false) or "auto"
+        else
+            GrimoireUIDB.modules[key] = not cur
+        end
+        NS.Print(key .. " = " .. tostring(GrimoireUIDB.modules[key]) .. " (type /reload to apply)")
+    else
+        NS.Print("Commands: /grimoire | /grimoire toggle <module> | /grimoire inspect | /grimoire bars | /grimoire errors | /grimoire test")
+    end
+end
+
+local evtFrame = CreateFrame("Frame")
+evtFrame:RegisterEvent("ADDON_LOADED")
+evtFrame:RegisterEvent("PLAYER_LOGIN")
+evtFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+evtFrame:SetScript("OnEvent", function(_, event, arg1)
+    if event == "ADDON_LOADED" and arg1 == NS.Name then
+        if type(GrimoireUIDB) ~= "table" then
+            GrimoireUIDB = {}
+        end
+        CopyDefaults(GrimoireUIDB, NS.Defaults)
+    elseif event == "PLAYER_LOGIN" then
+        if type(GrimoireUIDB) ~= "table" then
+            GrimoireUIDB = {}
+        end
+        CopyDefaults(GrimoireUIDB, NS.Defaults)
+        InitModules()
+        NS.Print("Loaded Shadow / Soul Shard theme v" .. NS.Version .. " (/grimoire for options)")
+    elseif event == "PLAYER_REGEN_ENABLED" then
+        FlushCombatQueue()
+    end
+end)

@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: |cff9b5de5Grimoire|r|cffe6dcf0UI|r
+## Notes: Gothic dark Warlock reskin (Shadow / Soul Shard palette) for Blizzard UI.
+## Author: mokilok
+## Version: 1.0.0
+## IconTexture: Interface\AddOns\GrimoireUI\Media\Textures\MinimapIcon
+## SavedVariables: GrimoireUIDB
+
+Core.lua
+SkinHelpers.lua
+Modules\Fonts.lua
+Modules\ActionBars.lua
+Modules\UnitFrames.lua
+Modules\Minimap.lua
+Modules\TooltipsAndChat.lua
+Modules\Panels.lua

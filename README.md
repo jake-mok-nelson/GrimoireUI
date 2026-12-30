@@ -1,0 +1,41 @@
+# GrimoireUI
+
+Gothic dark Warlock UI reskin for **World of Warcraft Forever** (`## Interface: 16001`) using the **Shadow / Soul Shard** palette, custom `.tga` textures, and bundled static gothic `.ttf` fonts.
+
+Scopes strictly to Blizzard UI elements (third-party addons like `Auctionator`, `Questie`, and `OpulentCastingBars` are left untouched).
+
+## Features
+- **Gothic Typography** — Bundled static `GothicHeader.ttf` & `GothicBody.ttf` with bone/ash text and semantic/rarity colors preserved.
+- **Action Bars & End-Caps** — Wrought-iron button borders, amethyst hover/active glow, custom horned gargoyle end-caps muting Blizzard's gold gryphons, readable monochrome bone Micro Menu icons, and high-contrast amethyst XP / moonlit-blue Rested XP bars.
+- **Unit Frames & Demon Portraits** — Custom rune portrait rings, `EliteWings`, emerald HP fallbacks (including Target-of-Target), and gothic Warlock pet portraits (`Imp`, `Voidwalker`, `Succubus`/`Sayaad`, `Felguard`/`Infernal`).
+- **Minimap** — Cathedral rune ring with subtle GPU-only idle breathing pulse, visible Soul Shard settings button, and emanating hover shockwaves radiating across the map.
+- **Reading Panels, Map & Bags** — Neutral pewter-iron frames, obsidian slate backgrounds, recessed header strips, framed close buttons, flat gothic buttons, violet scrollbar thumbs, dark-ink inline color lifting on `GossipFrame` / `QuestFrame`, cleaned-up `WorldMapFrame` & `QuestMapFrame`, and opaque combined/individual bags.
+- **Config Popup (`/grimoire`)** — Grouped gothic toggles with custom amethyst gem pips, `Esc` support, dirty-state `Reload UI *` indicator, and `Blizzard Castbar` auto/on/off cycling.
+
+## Slash Commands
+- `/grimoire` or `/gui` — Open/close the settings popup
+- `/grimoire toggle <module>` — Toggle a module (`fonts`, `actionBars`, `endCaps`, `unitFrames`, `demonPortraits`, `minimap`, `tooltips`, `chat`, `panels`, `castBar`)
+- `/grimoire inspect` — Inspect the frame under the cursor
+- `/grimoire bars` — Dump action-bar parent & end-cap diagnostics
+- `/grimoire errors` — Show deduplicated hook errors
+- `/grimoire test` — Run built-in assert-based unit tests
+
+## Install & Develop
+```bash
+# Sync addon to WoW Forever AddOns directory (Linux / Steam Proton)
+./scripts/install.sh
+
+# Or override target directory
+./scripts/install.sh "/path/to/Interface/AddOns/GrimoireUI"
+
+# Run off-client static checks (requires python3 + Pillow)
+python3 scripts/verify_addon.py
+```
+
+- Editing `.lua` files only requires `/reload` in-game.
+- Adding or modifying `.tga`, `.ttf`, or `.toc` files requires a full WoW client restart.
+
+## Repo Layout
+- `GrimoireUI/` — Clean shipping addon folder (`.toc`, `.lua`, `.tga`, `.ttf` only)
+- `scripts/install.sh` — Cleanly syncs `GrimoireUI/` into `Interface/AddOns/GrimoireUI`
+- `scripts/verify_addon.py` — Checks TGA format/alpha/8-slice orientation, static TTF headers, folder cleanliness, TOC case sensitivity, and `16001` Lua guardrails
