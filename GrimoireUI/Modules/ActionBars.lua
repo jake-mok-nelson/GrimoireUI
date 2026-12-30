@@ -17,9 +17,8 @@ local endCapNames = {}
 local xpProtected = setmetatable({}, { __mode = "k" })
 local xpBackings = setmetatable({}, { __mode = "k" })
 local xpHooked = setmetatable({}, { __mode = "k" })
-
-local XP_FILL_COLOR = { 0.64, 0.36, 0.96, 1.0 }   -- brighter Soul Shard amethyst
-local XP_RESTED_COLOR = { 0.20, 0.58, 0.96, 0.78 } -- moonlit blue clearly distinct from XP & dark track
+local bottomPlinth
+local upperTrays = {}
 
 local function SafeMeasure(obj, method)
     if not NS.IsSafeObject(obj) or type(obj[method]) ~= "function" then
@@ -78,8 +77,9 @@ local function ApplyEndCap(tex, texPath, show)
         local size = (h and h > 40)
             and math.max(118, math.min(144, math.floor(h * 1.32)))
             or 128
+        local isRight = (texPath == NS.Media.EndCapRight)
         cap:SetSize(size, size)
-        cap:SetPoint("BOTTOM", tex, "BOTTOM", 0, -2)
+        cap:SetPoint("BOTTOM", tex, "BOTTOM", isRight and -22 or 22, -2)
         tex._grimoireCap = cap
         endCapSet[cap] = true -- prevent TintFrameRegions / scanners from tinting our gargoyle
     end
@@ -447,11 +447,11 @@ local function SkinBarChrome()
                 if NS.IsSafeObject(sb) then
                     local sbar = sb.StatusBar
                     if NS.IsSafeObject(sbar) then
-                        NS.SkinStatusBar(sbar, XP_FILL_COLOR)
+                        NS.SkinStatusBar(sbar, P.xpFill)
                         if not xpBackings[sbar] and sbar.CreateTexture then
                             local bg = sbar:CreateTexture(nil, "BACKGROUND", nil, -2)
                             bg:SetAllPoints(sbar)
-                            bg:SetColorTexture(0.055, 0.042, 0.082, 0.88)
+                            bg:SetColorTexture(NS.UnpackColor(P.slotBg, 0.88))
                             xpBackings[sbar] = bg
                         end
                     end
@@ -460,9 +460,9 @@ local function SkinBarChrome()
                         xpProtected[fill] = true
                         local ot = fill.GetObjectType and fill:GetObjectType()
                         if ot == "StatusBar" then
-                            NS.SkinStatusBar(fill, XP_RESTED_COLOR)
+                            NS.SkinStatusBar(fill, P.xpRested)
                         else
-                            NS.DesaturateAndTint(fill, XP_RESTED_COLOR)
+                            NS.DesaturateAndTint(fill, P.xpRested)
                         end
                     end
                     local tick = sb.ExhaustionTick
@@ -511,17 +511,17 @@ local function SkinBarChrome()
         end
         local expBar = _G.MainMenuExpBar
         if NS.IsSafeObject(expBar) then
-            NS.SkinStatusBar(expBar, XP_FILL_COLOR)
+            NS.SkinStatusBar(expBar, P.xpFill)
             if not xpBackings[expBar] and expBar.CreateTexture then
                 local bg = expBar:CreateTexture(nil, "BACKGROUND", nil, -2)
                 bg:SetAllPoints(expBar)
-                bg:SetColorTexture(0.055, 0.042, 0.082, 0.88)
+                bg:SetColorTexture(NS.UnpackColor(P.slotBg, 0.88))
                 xpBackings[expBar] = bg
             end
         end
         if NS.IsSafeObject(_G.ExhaustionLevelFillBar) then
             xpProtected[_G.ExhaustionLevelFillBar] = true
-            NS.DesaturateAndTint(_G.ExhaustionLevelFillBar, XP_RESTED_COLOR)
+            NS.DesaturateAndTint(_G.ExhaustionLevelFillBar, P.xpRested)
         end
         if NS.IsSafeObject(_G.ExhaustionTick) then
             xpProtected[_G.ExhaustionTick] = true
@@ -601,14 +601,154 @@ local function SkinBarChrome()
     end
 
     local bagsBar = _G.BagsBar
-    if NS.IsSafeObject(bagsBar) and bagsBar.GetChildren then
-        local kids = { bagsBar:GetChildren() }
-        for i = 1, #kids do
-            local b = kids[i]
-            if NS.IsSafeObject(b) and b.GetObjectType and b:GetObjectType() == "CheckButton" then
-                NS.SkinActionButton(b, { noGlow = true })
-            elseif NS.IsSafeObject(b) and b.SlotBackground then
-                NS.DesaturateAndTint(b.SlotBackground, P.ironTint)
+    if NS.IsSafeObject(bagsBar) then
+        TintFrameRegions(bagsBar, P.ironTint, endCapSet)
+        if bagsBar.GetChildren then
+            local kids = { bagsBar:GetChildren() }
+            for i = 1, #kids do
+                local b = kids[i]
+                if NS.IsSafeObject(b) and b.GetObjectType and b:GetObjectType() == "CheckButton" then
+                    NS.SkinActionButton(b, { noGlow = true })
+                    if b.GetRegions then
+                        local regs = { b:GetRegions() }
+                        for r = 1, #regs do
+                            local tex = regs[r]
+                            if NS.IsSafeObject(tex) and tex.GetObjectType and tex:GetObjectType() == "Texture" then
+                                local layer = tex.GetDrawLayer and tex:GetDrawLayer()
+                                if layer == "BACKGROUND" or layer == "BORDER" then
+                                    NS.DesaturateAndTint(tex, P.ironTint)
+                                end
+                            end
+                        end
+                    end
+                elseif NS.IsSafeObject(b) and b.SlotBackground then
+                    NS.DesaturateAndTint(b.SlotBackground, P.ironTint)
+                end
+            end
+        end
+    end
+    -- Desaturate any remaining warm bronze frame textures on MicroMenuContainer / MicroMenu
+    for _, nm in ipairs({ "MicroMenuContainer", "MicroMenu", "MicroButtonAndBagsBar" }) do
+        local f = _G[nm]
+        if NS.IsSafeObject(f) then
+            TintFrameRegions(f, P.ironTint, endCapSet)
+        end
+    end
+end
+
+local function CreateGothicRailFrame(name)
+    local f = CreateFrame("Frame", name, _G.UIParent, NS.GetBackdropTemplate())
+    f:SetFrameStrata("BACKGROUND")
+    f:SetFrameLevel(1)
+    f:EnableMouse(false)
+    if f.SetBackdrop then
+        f:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
+        f:SetBackdropColor(NS.UnpackColor(P.plinthBg))
+        f:SetBackdropBorderColor(NS.UnpackColor(P.plinthEdge))
+    end
+    return f
+end
+
+local function BuildBottomBarPlinth()
+    if InCombatLockdown and InCombatLockdown() then
+        return
+    end
+    if not bottomPlinth then
+        bottomPlinth = CreateGothicRailFrame("GrimoireUIBottomPlinth")
+        local topAccent = bottomPlinth:CreateTexture(nil, "OVERLAY", nil, 2)
+        topAccent:SetHeight(1)
+        topAccent:SetPoint("TOPLEFT", bottomPlinth, "TOPLEFT", 1, -1)
+        topAccent:SetPoint("TOPRIGHT", bottomPlinth, "TOPRIGHT", -1, -1)
+        topAccent:SetColorTexture(NS.UnpackColor(P.voidViolet, 0.85))
+    end
+
+    local anchors = {
+        _G.ActionBarUpButton,
+        _G.ActionButton1,
+        _G.ActionButton12,
+        _G.MicroMenuContainer,
+        _G.MicroMenu,
+        _G.BagsBar,
+    }
+    local minL, maxR, minB, maxT
+    for i = 1, #anchors do
+        local obj = anchors[i]
+        if NS.SafeIsShown(obj, false) then
+            local l = SafeMeasure(obj, "GetLeft")
+            local r = SafeMeasure(obj, "GetRight")
+            local b = SafeMeasure(obj, "GetBottom")
+            local t = SafeMeasure(obj, "GetTop")
+            if l and r and b and t and b < 140 then
+                if not minL or l < minL then minL = l end
+                if not maxR or r > maxR then maxR = r end
+                if not minB or b < minB then minB = b end
+                if not maxT or t > maxT then maxT = t end
+            end
+        end
+    end
+    if minL and maxR and minB and maxT and maxR > minL then
+        bottomPlinth:ClearAllPoints()
+        bottomPlinth:SetPoint("BOTTOMLEFT", _G.UIParent, "BOTTOMLEFT", minL - 6, math.max(0, minB - 4))
+        bottomPlinth:SetSize((maxR - minL) + 12, (maxT - minB) + 8)
+        bottomPlinth:Show()
+    else
+        bottomPlinth:Hide()
+    end
+end
+
+local UPPER_BAR_PREFIXES = {
+    "MultiBarBottomLeftButton",
+    "MultiBarBottomRightButton",
+    "MultiBar5Button",
+    "MultiBar6Button",
+    "MultiBar7Button",
+}
+
+local function BuildUpperBarTrays()
+    if InCombatLockdown and InCombatLockdown() then
+        return
+    end
+    local enabled = NS.IsModuleEnabled("upperBarTray")
+    for p = 1, #UPPER_BAR_PREFIXES do
+        local prefix = UPPER_BAR_PREFIXES[p]
+        local tray = upperTrays[prefix]
+        if not enabled then
+            if tray then tray:Hide() end
+        else
+            local minL, maxR, minB, maxT
+            local count = 0
+            for i = 1, 12 do
+                local btn = _G[prefix .. i]
+                if NS.SafeIsShown(btn, false) then
+                    local l = SafeMeasure(btn, "GetLeft")
+                    local r = SafeMeasure(btn, "GetRight")
+                    local b = SafeMeasure(btn, "GetBottom")
+                    local t = SafeMeasure(btn, "GetTop")
+                    if l and r and b and t then
+                        count = count + 1
+                        if not minL or l < minL then minL = l end
+                        if not maxR or r > maxR then maxR = r end
+                        if not minB or b < minB then minB = b end
+                        if not maxT or t > maxT then maxT = t end
+                    end
+                end
+            end
+            -- Draw a subtle connecting tray only for horizontal stacked bars near the bottom
+            if count >= 2 and minL and maxR and minB and maxT and (maxR - minL) > (maxT - minB) and minB < 260 then
+                if not tray then
+                    tray = CreateGothicRailFrame(nil)
+                    if tray.SetBackdropColor then
+                        tray:SetBackdropColor(NS.UnpackColor(P.trayBg))
+                        tray:SetBackdropBorderColor(NS.UnpackColor(P.plinthEdge, 0.55))
+                    end
+                    upperTrays[prefix] = tray
+                end
+                tray:ClearAllPoints()
+                tray:SetPoint("BOTTOMLEFT", _G.UIParent, "BOTTOMLEFT", minL - 4, minB - 3)
+                tray:SetSize((maxR - minL) + 8, (maxT - minB) + 6)
+                tray:Show()
+            elseif tray then
+                tray:Hide()
             end
         end
     end
@@ -640,6 +780,8 @@ local function ReapplyEndCapsDeferred()
     NS:RunOutOfCombat("actionBarEndCaps", function()
         SkinEndCaps()
         SkinBarChrome()
+        BuildBottomBarPlinth()
+        BuildUpperBarTrays()
     end)
 end
 
@@ -733,6 +875,8 @@ NS:RegisterModule("actionBars", function()
     SkinAllButtons()
     SkinEndCaps()
     SkinBarChrome()
+    BuildBottomBarPlinth()
+    BuildUpperBarTrays()
 
     NS.SafeHook("MainActionBar_UpdateEndCaps", ReapplyEndCapsDeferred)
     NS.SafeHook("MainMenuBar_UpdateEndCaps", ReapplyEndCapsDeferred)

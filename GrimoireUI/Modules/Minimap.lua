@@ -85,19 +85,24 @@ local function CreateMinimapButton(ringAnimCtl)
     btn:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     btn:RegisterForDrag("LeftButton")
 
-    -- Soft violet aura behind the button so it stands out immediately on dark stone
+    -- Soft theme-accent aura behind the button so it stands out immediately on dark stone
     local bgHalo = btn:CreateTexture(nil, "BACKGROUND", nil, 0)
     bgHalo:SetSize(34, 34)
     bgHalo:SetPoint("CENTER")
     bgHalo:SetTexture(NS.Media.MinimapIcon)
     bgHalo:SetBlendMode("ADD")
-    bgHalo:SetVertexColor(0.62, 0.28, 0.98, 1)
+    if P.recolorMinimapIcon and bgHalo.SetDesaturated then pcall(bgHalo.SetDesaturated, bgHalo, true) end
+    bgHalo:SetVertexColor(NS.UnpackColor(P.haloColor, 1))
     bgHalo:SetAlpha(0.32)
 
     local icon = btn:CreateTexture(nil, "ARTWORK")
     icon:SetSize(26, 26)
     icon:SetPoint("CENTER")
     icon:SetTexture(NS.Media.MinimapIcon)
+    if P.recolorMinimapIcon then
+        if icon.SetDesaturated then pcall(icon.SetDesaturated, icon, true) end
+        icon:SetVertexColor(NS.UnpackColor(P.ringRestTint, 1))
+    end
 
     -- GPU-only Soul Shard glint (zero OnUpdate / Lua CPU cost)
     local iconGlow = btn:CreateTexture(nil, "ARTWORK", nil, 1)
@@ -105,7 +110,8 @@ local function CreateMinimapButton(ringAnimCtl)
     iconGlow:SetPoint("CENTER")
     iconGlow:SetTexture(NS.Media.MinimapIcon)
     iconGlow:SetBlendMode("ADD")
-    iconGlow:SetVertexColor(0.72, 0.36, 1.0, 1)
+    if P.recolorMinimapIcon and iconGlow.SetDesaturated then pcall(iconGlow.SetDesaturated, iconGlow, true) end
+    iconGlow:SetVertexColor(NS.UnpackColor(P.rippleColor, 1))
     iconGlow:SetAlpha(0)
     local ig = nil
     if btn.CreateAnimationGroup then
@@ -133,7 +139,7 @@ local function CreateMinimapButton(ringAnimCtl)
     ring:SetSize(38, 38)
     ring:SetPoint("CENTER")
     ring:SetTexture(NS.Media.UnitFrameRing)
-    ring:SetVertexColor(0.88, 0.72, 1.0, 1)
+    ring:SetVertexColor(NS.UnpackColor(P.ringRestTint, 1))
 
     -- Emanating hover ripples anchored to the button, rendered below neighboring icons
     local rippleLayer = CreateFrame("Frame", nil, mm)
@@ -142,8 +148,8 @@ local function CreateMinimapButton(ringAnimCtl)
     rippleLayer:SetFrameLevel(mmLevel + 4)
     rippleLayer:EnableMouse(false)
 
-    local wave1Tex, wave1Anim = MakeEmanatingWave(rippleLayer, 36, { 0.72, 0.36, 1.0 }, 1.8)
-    local wave2Tex, wave2Anim = MakeEmanatingWave(rippleLayer, 36, { 0.60, 0.25, 0.96 }, 1.8)
+    local wave1Tex, wave1Anim = MakeEmanatingWave(rippleLayer, 36, P.rippleColor, 1.8)
+    local wave2Tex, wave2Anim = MakeEmanatingWave(rippleLayer, 36, P.rippleAltColor, 1.8)
     local hoverGen = 0
 
     btn:SetScript("OnEnter", function(self)
@@ -154,7 +160,7 @@ local function CreateMinimapButton(ringAnimCtl)
         end
         bgHalo:SetAlpha(0.72)
         iconGlow:SetAlpha(0.55)
-        ring:SetVertexColor(1.0, 0.86, 1.0, 1)
+        ring:SetVertexColor(NS.UnpackColor(P.ringHoverTint, 1))
         if wave1Anim then
             wave1Anim:Play()
         end
@@ -174,7 +180,7 @@ local function CreateMinimapButton(ringAnimCtl)
         end
         if GameTooltip then
             GameTooltip:SetOwner(self, "ANCHOR_LEFT")
-            GameTooltip:SetText("|cff9b5de5Grimoire|r|cffe6dcf0UI|r")
+            GameTooltip:SetText(NS.FormatTitle())
             GameTooltip:AddLine("Left-Click: Open settings", NS.UnpackColor(P.ashText))
             GameTooltip:AddLine("Right-Click: Inspect mouseover frame", NS.UnpackColor(P.smokeText))
             GameTooltip:AddLine("Drag: Move button", NS.UnpackColor(P.smokeText))
@@ -185,7 +191,7 @@ local function CreateMinimapButton(ringAnimCtl)
         hoverGen = hoverGen + 1
         bgHalo:SetAlpha(0.32)
         iconGlow:SetAlpha(0)
-        ring:SetVertexColor(0.88, 0.72, 1.0, 1)
+        ring:SetVertexColor(NS.UnpackColor(P.ringRestTint, 1))
         if ig then
             ig:Play()
         end
@@ -309,7 +315,8 @@ NS:RegisterModule("minimap", function()
             pulse:SetPoint("CENTER", mm, "CENTER", 0, 0)
             pulse:SetSize(rw, rh)
             pulse:SetBlendMode("ADD")
-            pulse:SetVertexColor(0.58, 0.24, 0.96, 1)
+            if P.recolorMinimapIcon and pulse.SetDesaturated then pcall(pulse.SetDesaturated, pulse, true) end
+            pulse:SetVertexColor(NS.UnpackColor(P.pulseColor, 1))
             pulse:SetAlpha(0)
             if mm.CreateAnimationGroup then
                 local ag = mm:CreateAnimationGroup()
@@ -353,11 +360,11 @@ NS:RegisterModule("minimap", function()
                     setHover = function(on)
                         if on then
                             ag:Stop()
-                            pulse:SetVertexColor(0.72, 0.36, 1.0, 1)
+                            pulse:SetVertexColor(NS.UnpackColor(P.rippleColor, 1))
                             hoverAg:Play()
                         else
                             hoverAg:Stop()
-                            pulse:SetVertexColor(0.58, 0.24, 0.96, 1)
+                            pulse:SetVertexColor(NS.UnpackColor(P.pulseColor, 1))
                             pulse:SetAlpha(0)
                             ag:Play()
                         end

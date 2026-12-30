@@ -5,9 +5,6 @@ local P = NS.Palette
 -- Tooltips
 ---------------------------------------------------------------------------
 
-local TOOLTIP_BORDER_PRIMARY   = NS.BorderIron
-local TOOLTIP_BORDER_SECONDARY = { 0.56, 0.68, 0.48, 1.0 }
-
 local function SkinTooltip(tt, borderColor)
     if not NS.IsSafeObject(tt) then
         return
@@ -17,7 +14,7 @@ local function SkinTooltip(tt, borderColor)
     end
     NS.ApplyGothicBackdrop(tt, {
         bg = NS.BgSlate,
-        border = borderColor or TOOLTIP_BORDER_PRIMARY,
+        border = borderColor or P.borderIron,
         edgeSize = 12,
         inset = 4,
         pad = 4,
@@ -27,11 +24,11 @@ end
 
 NS:RegisterModule("tooltips", function()
     local list = {
-        { frame = _G.GameTooltip,         border = TOOLTIP_BORDER_PRIMARY },
-        { frame = _G.ItemRefTooltip,      border = TOOLTIP_BORDER_PRIMARY },
-        { frame = _G.ShoppingTooltip1,    border = TOOLTIP_BORDER_SECONDARY },
-        { frame = _G.ShoppingTooltip2,    border = TOOLTIP_BORDER_SECONDARY },
-        { frame = _G.EmbeddedItemTooltip, border = TOOLTIP_BORDER_SECONDARY },
+        { frame = _G.GameTooltip,         border = P.borderIron },
+        { frame = _G.ItemRefTooltip,      border = P.borderIron },
+        { frame = _G.ShoppingTooltip1,    border = P.tooltipBorderSecondary },
+        { frame = _G.ShoppingTooltip2,    border = P.tooltipBorderSecondary },
+        { frame = _G.EmbeddedItemTooltip, border = P.tooltipBorderSecondary },
     }
     for i = 1, #list do
         local entry = list[i]
@@ -45,9 +42,9 @@ NS:RegisterModule("tooltips", function()
 
     NS.SafeHook("SharedTooltip_SetBackdropStyle", function(tooltip)
         if tooltip == _G.GameTooltip or tooltip == _G.ItemRefTooltip then
-            SkinTooltip(tooltip, TOOLTIP_BORDER_PRIMARY)
+            SkinTooltip(tooltip, P.borderIron)
         elseif tooltip == _G.ShoppingTooltip1 or tooltip == _G.ShoppingTooltip2 or tooltip == _G.EmbeddedItemTooltip then
-            SkinTooltip(tooltip, TOOLTIP_BORDER_SECONDARY)
+            SkinTooltip(tooltip, P.tooltipBorderSecondary)
         end
     end)
 end)
@@ -118,7 +115,7 @@ local function SkinPopup(popup)
     end
     NS.SkinWindow(popup, {
         bg = NS.BgSlate,
-        border = TOOLTIP_BORDER_PRIMARY,
+        border = P.borderIron,
         edgeSize = 14,
         inset = 4,
         pad = 3,

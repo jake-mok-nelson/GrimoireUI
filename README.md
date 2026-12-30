@@ -13,8 +13,9 @@ Scopes strictly to Blizzard UI elements (third-party addons like `Auctionator`, 
 - **Config Popup (`/grimoire`)** — Grouped gothic toggles with custom amethyst gem pips, `Esc` support, dirty-state `Reload UI *` indicator, and `Blizzard Castbar` auto/on/off cycling.
 
 ## Slash Commands
-- `/grimoire` or `/gui` — Open/close the settings popup
-- `/grimoire toggle <module>` — Toggle a module (`fonts`, `actionBars`, `endCaps`, `unitFrames`, `demonPortraits`, `minimap`, `tooltips`, `chat`, `panels`, `castBar`)
+- `/grimoire` or `/gui` — Open/close the settings popup (includes **Theme** selector & **Upper Action-Bar Tray** toggle)
+- `/grimoire theme <shadow|fel|ember|blood>` — Switch palette (`/reload` applies)
+- `/grimoire toggle <module>` — Toggle a module (`fonts`, `actionBars`, `endCaps`, `upperBarTray`, `unitFrames`, `demonPortraits`, `minimap`, `tooltips`, `chat`, `panels`, `castBar`)
 - `/grimoire inspect` — Inspect the frame under the cursor
 - `/grimoire bars` — Dump action-bar parent & end-cap diagnostics
 - `/grimoire errors` — Show deduplicated hook errors

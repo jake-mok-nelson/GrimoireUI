@@ -223,8 +223,6 @@ local function UpdateEliteWings(frame)
     wings:Show()
 end
 
-local BUFF_BORDER_COLOR = { 0.78, 0.75, 0.85, 0.90 }
-
 local function SyncAuraBorder(af, isDebuff)
     if not NS.IsSafeObject(af) then
         return
@@ -239,7 +237,7 @@ local function SyncAuraBorder(af, isDebuff)
         else
             b:SetAllPoints(af)
         end
-        b:SetVertexColor(NS.UnpackColor(isDebuff and P.crimson or BUFF_BORDER_COLOR))
+        b:SetVertexColor(NS.UnpackColor(isDebuff and P.crimson or P.buffBorder))
         auraBorders[af] = b
     end
 
@@ -260,7 +258,7 @@ local function SyncAuraBorder(af, isDebuff)
 
     b:SetShown(hasAura)
     if hasAura then
-        b:SetVertexColor(NS.UnpackColor(isDebuff and P.crimson or BUFF_BORDER_COLOR))
+        b:SetVertexColor(NS.UnpackColor(isDebuff and P.crimson or P.buffBorder))
         if icon.SetTexCoord then
             pcall(icon.SetTexCoord, icon, 0.07, 0.93, 0.07, 0.93)
         end

@@ -4,22 +4,213 @@ NS.Name = ADDON_NAME or "GrimoireUI"
 NS.Version = "1.0.0"
 
 ---------------------------------------------------------------------------
--- Shadow / Soul Shard Palette
+-- Theme Registry (Zero new TGAs required — switches cleanly on /reload)
 ---------------------------------------------------------------------------
 
-NS.Palette = {
-    bgPrimary  = { 0.051, 0.039, 0.071, 0.94 }, -- #0D0A12
-    bgInset    = { 0.086, 0.067, 0.122, 0.90 }, -- #16111F
-    ironTint   = { 0.227, 0.200, 0.278, 1.00 }, -- #3A3347
-    silverEdge = { 0.427, 0.384, 0.490, 1.00 }, -- #6D627D
-    amethyst   = { 0.608, 0.365, 0.898, 1.00 }, -- #9B5DE5
-    voidViolet = { 0.369, 0.169, 0.592, 1.00 }, -- #5E2B97
-    boneText   = { 0.902, 0.863, 0.941, 1.00 }, -- #E6DCF0
-    ashText    = { 0.808, 0.780, 0.839, 1.00 }, -- #CEC7D6
-    smokeText   = { 0.478, 0.439, 0.533, 1.00 }, -- #7A7088
-    crimson     = { 0.722, 0.161, 0.239, 1.00 }, -- #B8293D
-    healthGreen = { 0.161, 0.639, 0.361, 1.00 }, -- #29A35C
+NS.ThemeOrder = { "shadow", "fel", "ember", "blood" }
+
+NS.Themes = {
+    shadow = {
+        label                  = "Shadow / Soul Shard",
+        bgPrimary              = { 0.051, 0.039, 0.071, 0.94 }, -- #0D0A12
+        bgInset                = { 0.086, 0.067, 0.122, 0.90 }, -- #16111F
+        ironTint               = { 0.227, 0.200, 0.278, 1.00 }, -- #3A3347
+        silverEdge             = { 0.427, 0.384, 0.490, 1.00 }, -- #6D627D
+        amethyst               = { 0.608, 0.365, 0.898, 1.00 }, -- #9B5DE5 (primary accent)
+        voidViolet             = { 0.369, 0.169, 0.592, 1.00 }, -- #5E2B97 (deep accent)
+        boneText               = { 0.902, 0.863, 0.941, 1.00 }, -- #E6DCF0
+        ashText                = { 0.808, 0.780, 0.839, 1.00 }, -- #CEC7D6
+        smokeText              = { 0.478, 0.439, 0.533, 1.00 }, -- #7A7088
+        crimson                = { 0.722, 0.161, 0.239, 1.00 }, -- #B8293D
+        healthGreen            = { 0.161, 0.639, 0.361, 1.00 }, -- #29A35C
+        borderIron             = { 0.660, 0.800, 0.560, 1.00 }, -- neutral pewter on GothicBorder.tga
+        bgSlate                = { 1.000, 1.000, 1.000, 0.96 }, -- preserves GrimoireBg.tga
+        paneBg                 = { 0.086, 0.067, 0.122, 0.94 },
+        paneEdge               = { 0.360, 0.300, 0.440, 0.80 },
+        sectionHeader          = { 0.760, 0.600, 0.950, 1.00 },
+        headerStrip            = { 0.110, 0.085, 0.155, 0.94 },
+        closePlateBg           = { 0.110, 0.085, 0.160, 0.92 },
+        btnHoverBg             = { 0.145, 0.105, 0.210, 0.96 },
+        btnDirtyBg             = { 0.180, 0.100, 0.280, 0.96 },
+        slotBg                 = { 0.055, 0.042, 0.082, 0.82 },
+        plinthBg               = { 0.058, 0.044, 0.086, 0.90 },
+        plinthEdge             = { 0.427, 0.384, 0.490, 0.72 },
+        trayBg                 = { 0.055, 0.042, 0.082, 0.52 },
+        xpFill                 = { 0.640, 0.360, 0.960, 1.00 },
+        xpRested               = { 0.200, 0.580, 0.960, 0.78 },
+        buffBorder             = { 0.780, 0.750, 0.850, 0.90 },
+        tooltipBorderSecondary = { 0.560, 0.680, 0.480, 1.00 },
+        haloColor              = { 0.620, 0.280, 0.980, 1.00 },
+        pulseColor             = { 0.580, 0.240, 0.960, 1.00 },
+        rippleColor            = { 0.720, 0.360, 1.000, 1.00 },
+        rippleAltColor         = { 0.600, 0.250, 0.960, 1.00 },
+        ringRestTint           = { 0.880, 0.720, 1.000, 1.00 },
+        ringHoverTint          = { 1.000, 0.860, 1.000, 1.00 },
+        recolorMinimapIcon     = false,
+    },
+    fel = {
+        label                  = "Fel / Affliction",
+        bgPrimary              = { 0.043, 0.063, 0.051, 0.94 }, -- #0B100D
+        bgInset                = { 0.067, 0.102, 0.078, 0.90 }, -- #111A14
+        ironTint               = { 0.195, 0.255, 0.215, 1.00 },
+        silverEdge             = { 0.365, 0.480, 0.405, 1.00 },
+        amethyst               = { 0.224, 0.827, 0.325, 1.00 }, -- #39D353 fel green
+        voidViolet             = { 0.118, 0.420, 0.227, 1.00 }, -- #1E6B3A dark jade
+        boneText               = { 0.882, 0.933, 0.890, 1.00 },
+        ashText                = { 0.765, 0.835, 0.780, 1.00 },
+        smokeText              = { 0.435, 0.525, 0.460, 1.00 },
+        crimson                = { 0.722, 0.161, 0.239, 1.00 },
+        healthGreen            = { 0.161, 0.639, 0.361, 1.00 },
+        borderIron             = { 0.540, 0.820, 0.500, 1.00 },
+        bgSlate                = { 0.720, 0.960, 0.720, 0.96 },
+        paneBg                 = { 0.067, 0.102, 0.078, 0.94 },
+        paneEdge               = { 0.260, 0.420, 0.310, 0.80 },
+        sectionHeader          = { 0.480, 0.900, 0.560, 1.00 },
+        headerStrip            = { 0.078, 0.125, 0.095, 0.94 },
+        closePlateBg           = { 0.078, 0.125, 0.095, 0.92 },
+        btnHoverBg             = { 0.095, 0.180, 0.120, 0.96 },
+        btnDirtyBg             = { 0.105, 0.235, 0.145, 0.96 },
+        slotBg                 = { 0.042, 0.068, 0.052, 0.82 },
+        plinthBg               = { 0.044, 0.072, 0.054, 0.90 },
+        plinthEdge             = { 0.340, 0.520, 0.390, 0.72 },
+        trayBg                 = { 0.042, 0.068, 0.052, 0.52 },
+        xpFill                 = { 0.240, 0.820, 0.380, 1.00 },
+        xpRested               = { 0.200, 0.620, 0.920, 0.78 },
+        buffBorder             = { 0.680, 0.840, 0.720, 0.90 },
+        tooltipBorderSecondary = { 0.460, 0.700, 0.420, 1.00 },
+        haloColor              = { 0.220, 0.880, 0.380, 1.00 },
+        pulseColor             = { 0.200, 0.860, 0.360, 1.00 },
+        rippleColor            = { 0.340, 0.960, 0.480, 1.00 },
+        rippleAltColor         = { 0.180, 0.720, 0.320, 1.00 },
+        ringRestTint           = { 0.640, 0.960, 0.700, 1.00 },
+        ringHoverTint          = { 0.820, 1.000, 0.860, 1.00 },
+        recolorMinimapIcon     = true,
+    },
+    ember = {
+        label                  = "Ember / Destruction",
+        bgPrimary              = { 0.071, 0.043, 0.039, 0.94 }, -- #120B0A
+        bgInset                = { 0.118, 0.071, 0.059, 0.90 }, -- #1E120F
+        ironTint               = { 0.275, 0.205, 0.185, 1.00 },
+        silverEdge             = { 0.520, 0.400, 0.360, 1.00 },
+        amethyst               = { 0.910, 0.435, 0.173, 1.00 }, -- #E86F2C ember orange
+        voidViolet             = { 0.549, 0.176, 0.098, 1.00 }, -- #8C2D19 burnt crimson
+        boneText               = { 0.945, 0.894, 0.855, 1.00 },
+        ashText                = { 0.845, 0.785, 0.745, 1.00 },
+        smokeText              = { 0.545, 0.455, 0.420, 1.00 },
+        crimson                = { 0.780, 0.180, 0.180, 1.00 },
+        healthGreen            = { 0.161, 0.639, 0.361, 1.00 },
+        borderIron             = { 0.880, 0.720, 0.460, 1.00 },
+        bgSlate                = { 0.980, 0.780, 0.640, 0.96 },
+        paneBg                 = { 0.118, 0.071, 0.059, 0.94 },
+        paneEdge               = { 0.460, 0.300, 0.240, 0.80 },
+        sectionHeader          = { 0.960, 0.620, 0.360, 1.00 },
+        headerStrip            = { 0.145, 0.088, 0.070, 0.94 },
+        closePlateBg           = { 0.145, 0.088, 0.070, 0.92 },
+        btnHoverBg             = { 0.220, 0.120, 0.085, 0.96 },
+        btnDirtyBg             = { 0.280, 0.140, 0.080, 0.96 },
+        slotBg                 = { 0.076, 0.046, 0.038, 0.82 },
+        plinthBg               = { 0.082, 0.050, 0.042, 0.90 },
+        plinthEdge             = { 0.540, 0.380, 0.310, 0.72 },
+        trayBg                 = { 0.076, 0.046, 0.038, 0.52 },
+        xpFill                 = { 0.910, 0.440, 0.170, 1.00 },
+        xpRested               = { 0.240, 0.580, 0.940, 0.78 },
+        buffBorder             = { 0.860, 0.760, 0.690, 0.90 },
+        tooltipBorderSecondary = { 0.740, 0.600, 0.390, 1.00 },
+        haloColor              = { 0.960, 0.460, 0.160, 1.00 },
+        pulseColor             = { 0.950, 0.420, 0.140, 1.00 },
+        rippleColor            = { 1.000, 0.560, 0.240, 1.00 },
+        rippleAltColor         = { 0.840, 0.300, 0.120, 1.00 },
+        ringRestTint           = { 0.980, 0.780, 0.600, 1.00 },
+        ringHoverTint          = { 1.000, 0.880, 0.740, 1.00 },
+        recolorMinimapIcon     = true,
+    },
+    blood = {
+        label                  = "Blood / Crimson",
+        bgPrimary              = { 0.071, 0.039, 0.051, 0.94 }, -- #120A0D
+        bgInset                = { 0.118, 0.063, 0.082, 0.90 }, -- #1E1015
+        ironTint               = { 0.275, 0.185, 0.210, 1.00 },
+        silverEdge             = { 0.520, 0.365, 0.405, 1.00 },
+        amethyst               = { 0.788, 0.165, 0.259, 1.00 }, -- #C92A42 scarlet
+        voidViolet             = { 0.431, 0.078, 0.137, 1.00 }, -- #6E1423 dark wine
+        boneText               = { 0.945, 0.878, 0.890, 1.00 },
+        ashText                = { 0.839, 0.770, 0.785, 1.00 },
+        smokeText              = { 0.533, 0.439, 0.460, 1.00 },
+        crimson                = { 0.860, 0.200, 0.280, 1.00 },
+        healthGreen            = { 0.161, 0.639, 0.361, 1.00 },
+        borderIron             = { 0.860, 0.680, 0.500, 1.00 },
+        bgSlate                = { 0.960, 0.740, 0.760, 0.96 },
+        paneBg                 = { 0.118, 0.063, 0.082, 0.94 },
+        paneEdge               = { 0.440, 0.260, 0.310, 0.80 },
+        sectionHeader          = { 0.940, 0.460, 0.540, 1.00 },
+        headerStrip            = { 0.145, 0.078, 0.100, 0.94 },
+        closePlateBg           = { 0.145, 0.078, 0.100, 0.92 },
+        btnHoverBg             = { 0.215, 0.095, 0.130, 0.96 },
+        btnDirtyBg             = { 0.275, 0.105, 0.150, 0.96 },
+        slotBg                 = { 0.075, 0.040, 0.052, 0.82 },
+        plinthBg               = { 0.082, 0.044, 0.058, 0.90 },
+        plinthEdge             = { 0.520, 0.340, 0.390, 0.72 },
+        trayBg                 = { 0.075, 0.040, 0.052, 0.52 },
+        xpFill                 = { 0.800, 0.200, 0.300, 1.00 },
+        xpRested               = { 0.220, 0.560, 0.950, 0.78 },
+        buffBorder             = { 0.850, 0.730, 0.760, 0.90 },
+        tooltipBorderSecondary = { 0.720, 0.570, 0.420, 1.00 },
+        haloColor              = { 0.880, 0.180, 0.300, 1.00 },
+        pulseColor             = { 0.860, 0.160, 0.280, 1.00 },
+        rippleColor            = { 0.960, 0.300, 0.420, 1.00 },
+        rippleAltColor         = { 0.700, 0.120, 0.220, 1.00 },
+        ringRestTint           = { 0.960, 0.720, 0.780, 1.00 },
+        ringHoverTint          = { 1.000, 0.840, 0.880, 1.00 },
+        recolorMinimapIcon     = true,
+    },
 }
+
+-- Mutable table kept at a single reference so every module's `local P = NS.Palette` stays live.
+NS.Palette = {}
+
+function NS.ResolveThemeKey(raw)
+    if type(raw) ~= "string" then
+        return "shadow"
+    end
+    local key = raw:lower():gsub("[%s_%-]", "")
+    if NS.Themes[key] then
+        return key
+    end
+    return "shadow"
+end
+
+function NS.ApplyTheme(rawKey)
+    local key = NS.ResolveThemeKey(rawKey)
+    local src = NS.Themes[key]
+    for k, v in pairs(src) do
+        NS.Palette[k] = v
+    end
+    NS.ActiveTheme = key
+    -- Keep shared SkinHelpers aliases synchronized with the active theme
+    NS.BorderIron = NS.Palette.borderIron
+    NS.BgSlate = NS.Palette.bgSlate
+    NS.PaneBg = NS.Palette.paneBg
+    NS.PaneEdge = NS.Palette.paneEdge
+    NS.SectionHeader = NS.Palette.sectionHeader
+    return key
+end
+
+function NS.ColorHex(c)
+    if type(c) ~= "table" then
+        return "|cffffffff"
+    end
+    local function byte(v)
+        local n = math.floor((tonumber(v) or 0) * 255 + 0.5)
+        if n < 0 then n = 0 elseif n > 255 then n = 255 end
+        return n
+    end
+    return string.format("|cff%02x%02x%02x", byte(c[1]), byte(c[2]), byte(c[3]))
+end
+
+function NS.FormatTitle()
+    return NS.ColorHex(NS.Palette.amethyst) .. "Grimoire|r" .. NS.ColorHex(NS.Palette.boneText) .. "UI|r"
+end
+
+NS.ApplyTheme("shadow")
 
 local TEX_ROOT = "Interface\\AddOns\\GrimoireUI\\Media\\Textures\\"
 local FONT_ROOT = "Interface\\AddOns\\GrimoireUI\\Media\\Fonts\\"
@@ -58,6 +249,7 @@ NS.Media = {
 
 NS.Defaults = {
     enabled = true,
+    theme = "shadow",
     minimapAngle = 225,
     modules = {
         fonts      = true,
@@ -68,6 +260,7 @@ NS.Defaults = {
         chat       = true,
         panels     = true,
         endCaps        = true,
+        upperBarTray   = true,
         demonPortraits = true,
         castBar        = "auto", -- "auto" skips Blizzard castbar when OpulentCastingBars is loaded
     },
@@ -93,6 +286,9 @@ local CANONICAL_MODULES = {
     endcaps        = "endCaps",
     endcap         = "endCaps",
     gargoyles      = "endCaps",
+    upperbartray   = "upperBarTray",
+    bartray        = "upperBarTray",
+    tray           = "upperBarTray",
     demonportraits = "demonPortraits",
     demons         = "demonPortraits",
     petportraits   = "demonPortraits",
@@ -282,7 +478,7 @@ local function CopyDefaults(dst, src)
 end
 
 function NS.Print(msg)
-    local prefix = "|cff9b5de5Grimoire|r|cffe6dcf0UI|r: "
+    local prefix = NS.FormatTitle() .. ": "
     if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.AddMessage then
         DEFAULT_CHAT_FRAME:AddMessage(prefix .. tostring(msg))
     end
@@ -298,7 +494,7 @@ function NS.RecordError(source, err)
         if #NS._errors < 10 then
             NS._errors[#NS._errors + 1] = msg
         end
-        NS.Print("|cffb8293dHook error|r (" .. msg .. ")")
+        NS.Print(NS.ColorHex(NS.Palette.crimson) .. "Hook error|r (" .. msg .. ")")
     else
         errorSeen[msg] = errorSeen[msg] + 1
     end
@@ -318,7 +514,7 @@ function NS:RunOutOfCombat(key, fn)
     end
     local ok, err = pcall(fn)
     if not ok then
-        NS.Print("|cffb8293dError|r (" .. tostring(key) .. "): " .. tostring(err))
+        NS.Print(NS.ColorHex(NS.Palette.crimson) .. "Error|r (" .. tostring(key) .. "): " .. tostring(err))
     end
     return ok
 end
@@ -337,7 +533,7 @@ local function FlushCombatQueue()
         if fn then
             local ok, err = pcall(fn)
             if not ok then
-                NS.Print("|cffb8293dDeferred error|r (" .. tostring(k) .. "): " .. tostring(err))
+                NS.Print(NS.ColorHex(NS.Palette.crimson) .. "Deferred error|r (" .. tostring(k) .. "): " .. tostring(err))
             end
         end
     end
@@ -364,7 +560,7 @@ local function InitModules()
         if fn and NS.IsModuleEnabled(name) then
             local ok, err = pcall(fn, NS)
             if not ok then
-                NS.Print("|cffb8293dModule error|r [" .. tostring(name) .. "]: " .. tostring(err))
+                NS.Print(NS.ColorHex(NS.Palette.crimson) .. "Module error|r [" .. tostring(name) .. "]: " .. tostring(err))
             end
         end
     end
@@ -436,7 +632,7 @@ function NS:RunSelfTests()
         if ok then
             passed = passed + 1
         else
-            NS.Print("|cffb8293dFAIL|r [" .. label .. "]: " .. tostring(err))
+            NS.Print(NS.ColorHex(NS.Palette.crimson) .. "FAIL|r [" .. label .. "]: " .. tostring(err))
         end
     end
 
@@ -529,6 +725,16 @@ function NS:RunSelfTests()
         assert(NS.SafeString(136409) == "136409")
     end)
 
+    test("ResolveThemeKey and ColorHex handle valid and fallback inputs", function()
+        assert(NS.ResolveThemeKey("fel") == "fel")
+        assert(NS.ResolveThemeKey("EMBER") == "ember")
+        assert(NS.ResolveThemeKey("blood") == "blood")
+        assert(NS.ResolveThemeKey("unknown") == "shadow")
+        assert(NS.ResolveThemeKey(nil) == "shadow")
+        assert(NS.ColorHex({ 0.608, 0.365, 0.898, 1 }) == "|cff9b5de5")
+        assert(NS.ColorHex({ 1, 0, 0.5, 1 }) == "|cffff0080")
+    end)
+
     NS.Print(string.format("PASS (%d/%d tests)", passed, total))
     return passed == total
 end
@@ -544,8 +750,9 @@ local MODULE_GROUPS = {
         header = "Typography & Chrome",
         items = {
             { key = "fonts",      label = "Gothic Fonts & Bone Text" },
-            { key = "actionBars", label = "Action Bars & Iron Borders" },
-            { key = "endCaps",    label = "Gargoyle End-Caps" },
+            { key = "actionBars",   label = "Action Bars & Iron Borders" },
+            { key = "endCaps",      label = "Gargoyle End-Caps" },
+            { key = "upperBarTray", label = "Upper Action-Bar Tray" },
         },
     },
     {
@@ -579,7 +786,7 @@ function NS:ToggleConfigFrame()
     local P = NS.Palette
     local bt = NS.GetBackdropTemplate and NS.GetBackdropTemplate() or nil
     local f = CreateFrame("Frame", "GrimoireUIConfigFrame", UIParent, bt)
-    f:SetSize(320, 462)
+    f:SetSize(320, 520)
     f:SetPoint("CENTER")
     f:SetFrameStrata("DIALOG")
     f:EnableMouse(true)
@@ -600,7 +807,7 @@ function NS:ToggleConfigFrame()
 
     -- Recessed gothic header strip matching reading panels
     local strip = f:CreateTexture(nil, "ARTWORK", nil, 1)
-    strip:SetColorTexture(0.11, 0.085, 0.155, 0.94)
+    strip:SetColorTexture(NS.UnpackColor(P.headerStrip))
     strip:SetPoint("TOPLEFT", f, "TOPLEFT", 5, -5)
     strip:SetPoint("TOPRIGHT", f, "TOPRIGHT", -5, -5)
     strip:SetHeight(34)
@@ -621,7 +828,7 @@ function NS:ToggleConfigFrame()
     title:SetFont(NS.Media.Fonts.Header, 18, "")
     title:SetShadowColor(0, 0, 0, 0.95)
     title:SetShadowOffset(1, -1)
-    title:SetText("|cff9b5de5Grimoire|r|cffe6dcf0UI|r")
+    title:SetText(NS.FormatTitle())
 
     local close = CreateFrame("Button", nil, f)
     close:SetSize(20, 20)
@@ -632,7 +839,7 @@ function NS:ToggleConfigFrame()
     closePlate:EnableMouse(false)
     if closePlate.SetBackdrop then
         closePlate:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
-        closePlate:SetBackdropColor(0.11, 0.085, 0.16, 0.92)
+        closePlate:SetBackdropColor(NS.UnpackColor(P.closePlateBg))
         closePlate:SetBackdropBorderColor(NS.UnpackColor(P.silverEdge, 0.65))
     end
     local closeTex = close:CreateTexture(nil, "OVERLAY")
@@ -664,7 +871,7 @@ function NS:ToggleConfigFrame()
     local pane = CreateFrame("Frame", nil, f, bt)
     pane:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -68)
     pane:SetPoint("TOPRIGHT", f, "TOPRIGHT", -16, -68)
-    pane:SetHeight(300)
+    pane:SetHeight(322)
     if pane.SetBackdrop then
         pane:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
         pane:SetBackdropColor(NS.UnpackColor(NS.PaneBg))
@@ -681,7 +888,7 @@ function NS:ToggleConfigFrame()
         sub:SetText("Changes pending  ·  Click Reload UI to apply")
         if reloadBtn and reloadBtn.SetBackdropBorderColor then
             reloadBtn:SetBackdropBorderColor(NS.UnpackColor(P.amethyst))
-            reloadBtn:SetBackdropColor(0.18, 0.10, 0.28, 0.96)
+            reloadBtn:SetBackdropColor(NS.UnpackColor(P.btnDirtyBg))
         end
         if reloadLbl then
             reloadLbl:SetText("Reload UI *")
@@ -722,7 +929,7 @@ function NS:ToggleConfigFrame()
             box:EnableMouse(false)
             if box.SetBackdrop then
                 box:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
-                box:SetBackdropColor(0.058, 0.044, 0.082, 0.98)
+                box:SetBackdropColor(NS.UnpackColor(P.slotBg, 0.98))
             end
 
             -- Inner Soul Shard gem pip (zero font-glyph dependency)
@@ -785,7 +992,7 @@ function NS:ToggleConfigFrame()
         b:SetScript("OnEnter", function()
             if b.SetBackdropBorderColor then
                 b:SetBackdropBorderColor(NS.UnpackColor(P.amethyst, 1.0))
-                b:SetBackdropColor(0.145, 0.105, 0.210, 0.96)
+                b:SetBackdropColor(NS.UnpackColor(P.btnHoverBg))
             end
         end)
         b:SetScript("OnLeave", function()
@@ -793,7 +1000,7 @@ function NS:ToggleConfigFrame()
             if b.SetBackdropBorderColor then
                 b:SetBackdropBorderColor(NS.UnpackColor(isDirtyReload and P.amethyst or bc, 0.85))
                 if isDirtyReload then
-                    b:SetBackdropColor(0.18, 0.10, 0.28, 0.96)
+                    b:SetBackdropColor(NS.UnpackColor(P.btnDirtyBg))
                 else
                     b:SetBackdropColor(NS.UnpackColor(NS.PaneBg))
                 end
@@ -802,13 +1009,40 @@ function NS:ToggleConfigFrame()
         return b, t
     end
 
+    -- Theme selector button (cycles shadow -> fel -> ember -> blood; reload applies)
+    local themeBtn, themeLbl = MakeFlatBtn("", 288, 26, P.silverEdge)
+    themeBtn:SetPoint("TOPLEFT", pane, "BOTTOMLEFT", 0, -10)
+    local themeSwatch = themeBtn:CreateTexture(nil, "OVERLAY")
+    themeSwatch:SetSize(10, 10)
+    themeSwatch:SetPoint("LEFT", themeBtn, "LEFT", 10, 0)
+    local function UpdateThemeLabel()
+        local tk = NS.ResolveThemeKey(GrimoireUIDB.theme)
+        local tdef = NS.Themes[tk]
+        themeSwatch:SetColorTexture(NS.UnpackColor(tdef.amethyst, 1.0))
+        themeLbl:SetText("Theme: " .. NS.ColorHex(tdef.amethyst) .. tdef.label .. "|r")
+    end
+    UpdateThemeLabel()
+    themeBtn:SetScript("OnClick", function()
+        local cur = NS.ResolveThemeKey(GrimoireUIDB.theme)
+        local nextIdx = 1
+        for i = 1, #NS.ThemeOrder do
+            if NS.ThemeOrder[i] == cur then
+                nextIdx = (i % #NS.ThemeOrder) + 1
+                break
+            end
+        end
+        GrimoireUIDB.theme = NS.ThemeOrder[nextIdx]
+        UpdateThemeLabel()
+        MarkDirty()
+    end)
+
     -- Castbar mode button (auto / on / off) with hover feedback
     local castBtn, castLbl = MakeFlatBtn("", 288, 26, P.voidViolet)
-    castBtn:SetPoint("TOPLEFT", pane, "BOTTOMLEFT", 0, -10)
+    castBtn:SetPoint("TOPLEFT", themeBtn, "BOTTOMLEFT", 0, -8)
     local function UpdateCastLabel()
         local m = GrimoireUIDB.modules.castBar
         local txt = m == "auto" and "Auto (skip if OpulentCastingBars)" or (m and "Always On" or "Off")
-        castLbl:SetText("Blizzard Castbar: |cff9b5de5" .. txt .. "|r")
+        castLbl:SetText("Blizzard Castbar: " .. NS.ColorHex(P.amethyst) .. txt .. "|r")
     end
     UpdateCastLabel()
     castBtn:SetScript("OnClick", function()
@@ -870,10 +1104,18 @@ SlashCmdList["GRIMOIREUI"] = function(msg)
                 NS.Print(i .. ". " .. NS._errors[i])
             end
         end
+    elseif cmd == "theme" then
+        local target = arg:lower():gsub("[%s_%-]", "")
+        if target == "" or not NS.Themes[target] then
+            NS.Print("Current theme: " .. NS.ActiveTheme .. ". Valid: " .. table.concat(NS.ThemeOrder, ", "))
+            return
+        end
+        GrimoireUIDB.theme = target
+        NS.Print("Theme set to " .. NS.ColorHex(NS.Themes[target].amethyst) .. NS.Themes[target].label .. "|r (type /reload to apply)")
     elseif cmd == "toggle" then
         local key = NS.NormalizeToggleKey(arg)
         if not key then
-            NS.Print("Unknown module '" .. arg .. "'. Valid: fonts, actionBars, endCaps, unitFrames, castBar, minimap, tooltips, chat, panels.")
+            NS.Print("Unknown module '" .. arg .. "'. Valid: fonts, actionBars, endCaps, upperBarTray, unitFrames, castBar, minimap, tooltips, chat, panels.")
             return
         end
         local cur = GrimoireUIDB.modules[key]
@@ -884,7 +1126,7 @@ SlashCmdList["GRIMOIREUI"] = function(msg)
         end
         NS.Print(key .. " = " .. tostring(GrimoireUIDB.modules[key]) .. " (type /reload to apply)")
     else
-        NS.Print("Commands: /grimoire | /grimoire toggle <module> | /grimoire inspect | /grimoire bars | /grimoire errors | /grimoire test")
+        NS.Print("Commands: /grimoire | /grimoire theme <name> | /grimoire toggle <module> | /grimoire inspect | /grimoire bars | /grimoire errors | /grimoire test")
     end
 end
 
@@ -898,13 +1140,15 @@ evtFrame:SetScript("OnEvent", function(_, event, arg1)
             GrimoireUIDB = {}
         end
         CopyDefaults(GrimoireUIDB, NS.Defaults)
+        NS.ApplyTheme(GrimoireUIDB.theme)
     elseif event == "PLAYER_LOGIN" then
         if type(GrimoireUIDB) ~= "table" then
             GrimoireUIDB = {}
         end
         CopyDefaults(GrimoireUIDB, NS.Defaults)
+        local active = NS.ApplyTheme(GrimoireUIDB.theme)
         InitModules()
-        NS.Print("Loaded Shadow / Soul Shard theme v" .. NS.Version .. " (/grimoire for options)")
+        NS.Print("Loaded " .. NS.Themes[active].label .. " theme v" .. NS.Version .. " (/grimoire for options)")
     elseif event == "PLAYER_REGEN_ENABLED" then
         FlushCombatQueue()
     end

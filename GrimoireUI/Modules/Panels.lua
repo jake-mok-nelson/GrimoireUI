@@ -44,7 +44,7 @@ local function EnsureOpaqueBacking(frame)
     local solid = frame:CreateTexture(nil, "BACKGROUND", nil, -8)
     solid:SetPoint("TOPLEFT", frame, "TOPLEFT", -4, 8)
     solid:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", 4, -4)
-    solid:SetColorTexture(0.058, 0.044, 0.082, 0.97)
+    solid:SetColorTexture(NS.UnpackColor(P.slotBg, 0.97))
     frame._grimoireSolidBg = solid
 end
 
@@ -100,7 +100,7 @@ local function DecorateReadingHeader(frame)
     local ruleLayer, ruleSub = frame._grimoireSolidBg and "BACKGROUND" or "OVERLAY", frame._grimoireSolidBg and -6 or 2
 
     local strip = host:CreateTexture(nil, stripLayer, nil, stripSub)
-    strip:SetColorTexture(0.11, 0.085, 0.155, 0.94)
+    strip:SetColorTexture(NS.UnpackColor(P.headerStrip))
     strip:SetPoint("TOPLEFT", bg, "TOPLEFT", 5, -5)
     strip:SetPoint("TOPRIGHT", bg, "TOPRIGHT", -5, -5)
     strip:SetHeight(26)
@@ -141,7 +141,7 @@ local function DecorateReadingHeader(frame)
             plate:EnableMouse(false)
             if plate.SetBackdrop then
                 plate:SetBackdrop({ bgFile = WHITE_TEX, edgeFile = WHITE_TEX, edgeSize = 1 })
-                plate:SetBackdropColor(0.11, 0.085, 0.16, 0.92)
+                plate:SetBackdropColor(NS.UnpackColor(P.closePlateBg))
                 plate:SetBackdropBorderColor(NS.UnpackColor(P.silverEdge, 0.65))
             end
             close._grimoirePlate = plate
@@ -437,7 +437,7 @@ local function LiftInlineDarkInk(fs)
         local b = tonumber(bh, 16) / 255
         if NS.IsDarkInkColor(r, g, b) then
             changed = true
-            return "|cffe6dcf0"
+            return NS.ColorHex(P.boneText)
         end
     end)
     if changed then
@@ -640,7 +640,7 @@ local function SkinScrollBar(sb)
         local tbg = sb:CreateTexture(nil, "BACKGROUND", nil, -2)
         tbg:SetPoint("TOPLEFT", sb, "TOPLEFT", 2, -2)
         tbg:SetPoint("BOTTOMRIGHT", sb, "BOTTOMRIGHT", -2, 2)
-        tbg:SetColorTexture(0.05, 0.038, 0.072, 0.85)
+        tbg:SetColorTexture(NS.UnpackColor(P.slotBg, 0.85))
         sb._grimoireTrackBg = tbg
     end
 end
@@ -778,7 +778,7 @@ local function SkinRewardButtonFrame(btn)
             card:EnableMouse(false)
             if card.SetBackdrop then
                 card:SetBackdrop({ bgFile = WHITE_TEX, edgeFile = WHITE_TEX, edgeSize = 1 })
-                card:SetBackdropColor(0.10, 0.08, 0.145, 0.90)
+                card:SetBackdropColor(NS.UnpackColor(P.paneBg, 0.90))
                 card:SetBackdropBorderColor(NS.UnpackColor(READING_PANE_EDGE, 0.78))
             end
             local icBorder = btn:CreateTexture(nil, "OVERLAY", nil, 3)
@@ -1435,7 +1435,7 @@ local function SkinWorldMapAndQuestLog()
         end
         if wm._grimoireBg and not wm._grimoireBg._grimoireMapHeader then
             local strip = wm._grimoireBg:CreateTexture(nil, "ARTWORK", nil, 1)
-            strip:SetColorTexture(0.11, 0.085, 0.155, 0.94)
+            strip:SetColorTexture(NS.UnpackColor(P.headerStrip))
             strip:SetPoint("TOPLEFT", wm._grimoireBg, "TOPLEFT", 5, -5)
             strip:SetPoint("TOPRIGHT", wm._grimoireBg, "TOPRIGHT", -5, -5)
             strip:SetHeight(24)
@@ -1598,6 +1598,13 @@ local function SkinWorldMapAndQuestLog()
 end
 
 NS:RegisterModule("panels", function()
+    -- Sync cached locals with active theme applied at PLAYER_LOGIN
+    READING_BORDER_IRON = P.borderIron
+    READING_BG_SLATE = P.bgSlate
+    READING_PANE_BG = P.paneBg
+    READING_PANE_EDGE = P.paneEdge
+    SECTION_HEADER_COLOR = P.sectionHeader
+
     for i = 1, #CORE_PANELS do
         SkinNamedPanel(CORE_PANELS[i])
     end

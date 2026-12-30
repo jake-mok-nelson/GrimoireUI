@@ -74,12 +74,8 @@ end
 -- Shared Gothic Chrome Constants & Flat Helpers
 ---------------------------------------------------------------------------
 
-NS.WHITE_TEX     = "Interface\\Buttons\\WHITE8x8"
-NS.BorderIron    = { 0.66, 0.80, 0.56, 1.0 }   -- neutral pewter-iron on violet-leaning GothicBorder.tga
-NS.BgSlate       = { 1.0, 1.0, 1.0, 0.96 }     -- preserves GrimoireBg.tga natural #0F0B15 texture
-NS.PaneBg        = { 0.086, 0.067, 0.122, 0.94 } -- #16111F lifted slate
-NS.PaneEdge      = { 0.36, 0.30, 0.44, 0.80 }  -- subtle hairline frame
-NS.SectionHeader = { 0.76, 0.60, 0.95, 1.0 }   -- muted amethyst-lavender hierarchy
+NS.WHITE_TEX = "Interface\\Buttons\\WHITE8x8"
+local slotBgs = setmetatable({}, { __mode = "k" })
 
 function NS.AddCornerTicks(parent, color, len)
     if not NS.IsSafeObject(parent) then
@@ -155,7 +151,7 @@ function NS.StyleFlatButton(btn, borderColor, bgColor, hoverBorder)
     btn:HookScript("OnEnter", function()
         if plate.SetBackdropBorderColor then
             plate:SetBackdropBorderColor(NS.UnpackColor(hc, 1.0))
-            plate:SetBackdropColor(0.145, 0.105, 0.210, 0.96)
+            plate:SetBackdropColor(NS.UnpackColor(P.btnHoverBg))
         end
     end)
     btn:HookScript("OnLeave", function()
@@ -321,7 +317,7 @@ function NS.SkinCloseButton(btn)
         plate:EnableMouse(false)
         if plate.SetBackdrop then
             plate:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
-            plate:SetBackdropColor(0.11, 0.085, 0.16, 0.92)
+            plate:SetBackdropColor(NS.UnpackColor(P.closePlateBg))
             plate:SetBackdropBorderColor(NS.UnpackColor(P.silverEdge, 0.65))
         end
         btn._grimoirePlate = plate
@@ -582,6 +578,14 @@ function NS.SkinActionButton(btn, opts)
         end
     end
 
+    -- Recessed dark socket backing so empty slots never leave floating transparent holes
+    if not slotBgs[btn] and btn.CreateTexture then
+        local sbg = btn:CreateTexture(nil, "BACKGROUND", nil, -2)
+        sbg:SetAllPoints(btn)
+        sbg:SetColorTexture(NS.UnpackColor(P.slotBg))
+        slotBgs[btn] = sbg
+    end
+
     -- Non-interactive wrought-iron border overlay
     local border = btn:CreateTexture(nil, "OVERLAY", nil, 2)
     border:SetTexture(NS.Media.ButtonFrame)
@@ -589,7 +593,7 @@ function NS.SkinActionButton(btn, opts)
     border:SetVertexColor(NS.UnpackColor(opts.borderColor or P.silverEdge))
     NS._skinnedButtons[btn] = border
 
-    -- Amethyst hover/active glow (safe texture assignments only)
+    -- Theme-accent hover/active glow (desaturated first so Fel/Ember/Blood aren't tinted violet)
     if not opts.noGlow then
         if btn.SetHighlightTexture then
             btn:SetHighlightTexture(NS.Media.ButtonGlow)
@@ -597,6 +601,7 @@ function NS.SkinActionButton(btn, opts)
             if NS.IsSafeObject(ht) then
                 ht:SetAllPoints(btn)
                 ht:SetBlendMode("ADD")
+                if ht.SetDesaturated then pcall(ht.SetDesaturated, ht, true) end
                 ht:SetVertexColor(NS.UnpackColor(P.amethyst, 0.85))
             end
         end
@@ -606,6 +611,7 @@ function NS.SkinActionButton(btn, opts)
             if NS.IsSafeObject(ct) then
                 ct:SetAllPoints(btn)
                 ct:SetBlendMode("ADD")
+                if ct.SetDesaturated then pcall(ct.SetDesaturated, ct, true) end
                 ct:SetVertexColor(NS.UnpackColor(P.amethyst, 0.95))
             end
         end
