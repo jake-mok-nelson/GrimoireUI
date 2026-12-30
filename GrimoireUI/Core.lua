@@ -1009,31 +1009,94 @@ function NS:ToggleConfigFrame()
         return b, t
     end
 
-    -- Theme selector button (cycles shadow -> fel -> ember -> blood; reload applies)
+    -- Theme selector dropdown (reload applies)
     local themeBtn, themeLbl = MakeFlatBtn("", 288, 26, P.silverEdge)
     themeBtn:SetPoint("TOPLEFT", pane, "BOTTOMLEFT", 0, -10)
     local themeSwatch = themeBtn:CreateTexture(nil, "OVERLAY")
     themeSwatch:SetSize(10, 10)
     themeSwatch:SetPoint("LEFT", themeBtn, "LEFT", 10, 0)
+    local themeChevron = themeBtn:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    themeChevron:SetPoint("RIGHT", themeBtn, "RIGHT", -10, 0)
+    themeChevron:SetFont(NS.Media.Fonts.Body, 11, "")
+    themeChevron:SetTextColor(NS.UnpackColor(P.silverEdge))
+    themeChevron:SetText("v")
+
+    local themeMenu = CreateFrame("Frame", nil, themeBtn, bt)
+    themeMenu:SetWidth(288)
+    themeMenu:SetHeight(#NS.ThemeOrder * 24 + 8)
+    themeMenu:SetPoint("TOPLEFT", themeBtn, "BOTTOMLEFT", 0, -2)
+    themeMenu:SetFrameStrata("DIALOG")
+    themeMenu:SetFrameLevel((f:GetFrameLevel() or 2) + 12)
+    themeMenu:EnableMouse(true)
+    if themeMenu.SetBackdrop then
+        themeMenu:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
+        themeMenu:SetBackdropColor(NS.UnpackColor(P.bgPrimary, 0.98))
+        themeMenu:SetBackdropBorderColor(NS.UnpackColor(P.amethyst, 0.85))
+    end
+    themeMenu:Hide()
+
+    local themeRows = {}
     local function UpdateThemeLabel()
         local tk = NS.ResolveThemeKey(GrimoireUIDB.theme)
         local tdef = NS.Themes[tk]
         themeSwatch:SetColorTexture(NS.UnpackColor(tdef.amethyst, 1.0))
         themeLbl:SetText("Theme: " .. NS.ColorHex(tdef.amethyst) .. tdef.label .. "|r")
+        for i = 1, #themeRows do
+            local r = themeRows[i]
+            local active = (r.key == tk)
+            r.lbl:SetTextColor(NS.UnpackColor(active and P.boneText or P.ashText))
+            r.mark:SetShown(active)
+        end
     end
+
+    for i = 1, #NS.ThemeOrder do
+        local tk = NS.ThemeOrder[i]
+        local tdef = NS.Themes[tk]
+        local opt = CreateFrame("Button", nil, themeMenu)
+        opt:SetSize(280, 24)
+        opt:SetPoint("TOPLEFT", themeMenu, "TOPLEFT", 4, -4 - (i - 1) * 24)
+
+        local hbg = opt:CreateTexture(nil, "BACKGROUND")
+        hbg:SetAllPoints(opt)
+        hbg:SetColorTexture(NS.UnpackColor(P.btnHoverBg, 0.90))
+        hbg:Hide()
+
+        local sw = opt:CreateTexture(nil, "OVERLAY")
+        sw:SetSize(10, 10)
+        sw:SetPoint("LEFT", opt, "LEFT", 8, 0)
+        sw:SetColorTexture(NS.UnpackColor(tdef.amethyst, 1.0))
+
+        local txt = opt:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        txt:SetPoint("LEFT", sw, "RIGHT", 8, 0)
+        txt:SetFont(NS.Media.Fonts.Body, 12, "")
+        txt:SetText(tdef.label)
+
+        local mark = opt:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+        mark:SetPoint("RIGHT", opt, "RIGHT", -8, 0)
+        mark:SetFont(NS.Media.Fonts.Body, 11, "")
+        mark:SetTextColor(NS.UnpackColor(tdef.amethyst))
+        mark:SetText("•")
+
+        opt:SetScript("OnEnter", function() hbg:Show() end)
+        opt:SetScript("OnLeave", function() hbg:Hide() end)
+        opt:SetScript("OnClick", function()
+            local prev = NS.ResolveThemeKey(GrimoireUIDB.theme)
+            GrimoireUIDB.theme = tk
+            UpdateThemeLabel()
+            themeMenu:Hide()
+            if tk ~= prev then
+                MarkDirty()
+            end
+        end)
+        themeRows[i] = { key = tk, lbl = txt, mark = mark }
+    end
+
     UpdateThemeLabel()
     themeBtn:SetScript("OnClick", function()
-        local cur = NS.ResolveThemeKey(GrimoireUIDB.theme)
-        local nextIdx = 1
-        for i = 1, #NS.ThemeOrder do
-            if NS.ThemeOrder[i] == cur then
-                nextIdx = (i % #NS.ThemeOrder) + 1
-                break
-            end
-        end
-        GrimoireUIDB.theme = NS.ThemeOrder[nextIdx]
-        UpdateThemeLabel()
-        MarkDirty()
+        themeMenu:SetShown(not themeMenu:IsShown())
+    end)
+    f:HookScript("OnHide", function()
+        themeMenu:Hide()
     end)
 
     -- Castbar mode button (auto / on / off) with hover feedback
