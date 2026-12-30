@@ -10,8 +10,9 @@ PYTHON  ?= python3
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*##' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*##"}; {printf "  %-10s %s\n", $$1, $$2}'
 
-test: ## Run off-client static checks
+test: ## Run off-client static checks (plus luacheck if installed)
 	$(PYTHON) scripts/verify_addon.py
+	@if command -v luacheck >/dev/null 2>&1; then luacheck $(ADDON); else echo "NOTE: luacheck not installed (skipping Lua lint)"; fi
 
 install: test ## Verify and sync addon to WoW Forever AddOns directory
 	./scripts/install.sh $(if $(DEST),"$(DEST)",)

@@ -87,8 +87,45 @@ def verify_tgas():
                   f"GothicBorder 8-slice vertical edge orientation (mean_x={[round(m, 3) for m in means]})")
 
 
+REQUIRED_GLYPHS = ["•", "·", "—", "–", "…", "×", "’", "‘", "“", "”"]
+# Glyphs intentionally matched (never rendered) in Lua to replace missing font glyphs
+ALLOWED_MATCH_ONLY_GLYPHS = {"●"}
+
+
+def read_ttf_codepoints(data):
+    nt = struct.unpack(">H", data[4:6])[0] if len(data) >= 6 else 0
+    cmap_off = None
+    for i in range(nt):
+        base = 12 + i * 16
+        if base + 16 > len(data):
+            break
+        tag, _, off, _ = struct.unpack(">4sIII", data[base:base + 16])
+        if tag == b"cmap":
+            cmap_off = off
+            break
+    if cmap_off is None:
+        return set()
+    _, nsub = struct.unpack(">HH", data[cmap_off:cmap_off + 4])
+    cps = set()
+    for i in range(nsub):
+        _, _, soff = struct.unpack(">HHI", data[cmap_off + 4 + i * 8:cmap_off + 12 + i * 8])
+        t = cmap_off + soff
+        if t + 14 > len(data):
+            continue
+        fmt = struct.unpack(">H", data[t:t + 2])[0]
+        if fmt == 4:
+            segcount = struct.unpack(">H", data[t + 6:t + 8])[0] // 2
+            end_codes = struct.unpack(f">{segcount}H", data[t + 14:t + 14 + 2 * segcount])
+            start_codes = struct.unpack(f">{segcount}H", data[t + 16 + 2 * segcount:t + 16 + 4 * segcount])
+            for s, e in zip(start_codes, end_codes):
+                if s != 0xFFFF:
+                    cps.update(range(s, e + 1))
+    return cps
+
+
 def verify_fonts():
     font_dir = os.path.join(ADDON_DIR, "Media", "Fonts")
+    body_cps = set()
     for name in EXPECTED_FONTS:
         p = os.path.join(font_dir, name)
         if not os.path.isfile(p):
@@ -101,6 +138,27 @@ def verify_fonts():
         tags = [data[12 + i * 16:16 + i * 16] for i in range(nt) if 16 + i * 16 <= len(data)]
         ok_static = b"fvar" not in tags
         check(ok_size and ok_magic and ok_static, f"{name} static TTF ({len(data)} bytes, magic={data[:4]!r}, fvar={not ok_static})")
+        cps = read_ttf_codepoints(data)
+        missing = [ch for ch in REQUIRED_GLYPHS if ord(ch) not in cps]
+        check(len(missing) == 0, f"{name} covers required glyphs (missing={missing})")
+        if name == "GothicBody.ttf":
+            body_cps = cps
+
+    if body_cps:
+        bad = []
+        for root, _, files in os.walk(ADDON_DIR):
+            for f in sorted(files):
+                if not f.endswith(".lua"):
+                    continue
+                fp = os.path.join(root, f)
+                rel = os.path.relpath(fp, ADDON_DIR)
+                src = open(fp, encoding="utf-8").read()
+                for m in re.finditer(r'(["\'])(?:\\.|(?!\1).)*\1', src):
+                    lit = m.group(0)
+                    for ch in lit[1:-1]:
+                        if ord(ch) > 127 and ch not in ALLOWED_MATCH_ONLY_GLYPHS and ord(ch) not in body_cps:
+                            bad.append(f"{rel}:{ch}({hex(ord(ch))})")
+        check(len(bad) == 0, f"Lua non-ASCII string literals covered by GothicBody.ttf (missing={sorted(set(bad))})")
 
 
 def verify_toc_and_cleanliness():

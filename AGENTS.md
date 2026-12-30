@@ -1,0 +1,58 @@
+# AGENTS.md
+
+Instructions for coding agents working on **GrimoireUI**, a standalone Gothic Dark Warlock UI reskin (**Shadow / Soul Shard** palette) for **World of Warcraft Forever (`## Interface: 16001`)**.
+
+## Repository Structure
+- `GrimoireUI/` — **Clean shipping addon folder.** Contains **only** `.toc`, `.lua`, `.tga`, and `.ttf` files. Never place scripts, docs, PNGs, JPGs, or scratch files inside `GrimoireUI/`.
+  - `GrimoireUI.toc` — Load order (`## Interface: 16001`, `SavedVariables: GrimoireUIDB`).
+  - `Core.lua` — Palette, media paths, defaults, pure helpers, combat deferral queue, deduplicated `NS.RecordError`, `/grimoire` config popup, slash commands (`/grimoire test`, `inspect`, `bars`, `errors`, `toggle`).
+  - `SkinHelpers.lua` — Shared `16001`-safe primitives (`IsSecret`, `IsSafeObject`, `SafeIsShown`, `SafeString`, `SafeHook`, `DesaturateAndTint`, `ApplyGothicBackdrop`, `SkinWindow`, `SkinCloseButton`, `SkinStatusBar`, `SkinActionButton`, `FixHotKeyGlyph`, `StyleFlatButton`, `AddCornerTicks`) and shared chrome constants (`NS.WHITE_TEX`, `NS.BorderIron`, `NS.BgSlate`, `NS.PaneBg`, `NS.PaneEdge`, `NS.SectionHeader`).
+  - `Modules/Fonts.lua` — Static gothic font swaps & bone/ash recoloring on `FontObject`s.
+  - `Modules/ActionBars.lua` — Action bar buttons, mute+overlay gargoyle end-caps, readable bone Micro Menu icons, XP / Rested XP styling & protection, `EditMode` hooks, `/grimoire bars`.
+  - `Modules/UnitFrames.lua` — Unit/pet frames, emerald HP fallbacks (including ToT), demon portraits, `EliteWings`, aura borders, auto-skip castbar when `OpulentCastingBars` is loaded.
+  - `Modules/Minimap.lua` — `MinimapRing` rune-breath idle pulse, visible Soul Shard settings button, GPU-only emanating hover ripples & rune surge.
+  - `Modules/TooltipsAndChat.lua` — Tooltips, chat editboxes/tabs, `StaticPopup1..4`, `DropDownList1..3`, `Blizzard_Menu`.
+  - `Modules/Panels.lua` — Reading panels (`QuestFrame`, `GossipFrame`, `QuestLogPopupDetailFrame`, `ItemTextFrame`), inline dark-ink lifting, `WorldMapFrame` & `QuestMapFrame`, bags (`ContainerFrameCombinedBags` / `ContainerFrame1..13`), `ObjectiveTrackerFrame`, LOD panels.
+  - `Media/Fonts/` — Static SIL OFL 1.1 TTFs (`GothicHeader.ttf` Almendra, `GothicBody.ttf` Alegreya Sans Medium).
+  - `Media/Textures/` — 16 uncompressed 32-bit RGBA `.tga` textures (power-of-two, exact Linux case).
+- `scripts/verify_addon.py` — Off-client verifier (TGAs, 8-slice orientation, static TTFs, font glyph `cmap` coverage, clean folder, TOC case sensitivity, Lua balance & `16001` anti-patterns).
+- `scripts/install.sh` — Syncs `GrimoireUI/` to WoW Forever `_forever_/Interface/AddOns/GrimoireUI` (supports path arg or `WOW_ADDONS_DIR`).
+- `Makefile` — Entry point (`test`, `install`, `build`, `clean`).
+- `.luacheckrc` — WoW Lua 5.1 lint config (auto-run by `make test` when `luacheck` is installed).
+- `.pkgmeta` — Packaging config (ignores repo metadata/scripts; `GrimoireUI/` ships cleanly).
+
+## Commands
+```bash
+make test      # Run scripts/verify_addon.py (and luacheck if installed)
+make install   # Verify and sync GrimoireUI/ to WoW Forever AddOns dir
+make build     # Verify and build dist/GrimoireUI-<version>.zip
+make clean     # Remove dist/ and scripts/__pycache__
+```
+- **Reload vs restart:** `.lua`-only edits apply with `/reload` in-game. Adding/modifying `.tga`, `.ttf`, or `.toc` requires a **full WoW client restart**.
+- **Verify after every change:** Always run `make test` (and `make install` when updating the live Proton client). Note explicitly if no host `lua`/`luacheck` binary is available so runtime checks remain in-game.
+
+## Scope & Style
+- **Blizzard UI only:** Leave third-party addons (`Auctionator`, `Questie`, `OpulentCastingBars`, `Bobber's Trail`, etc.) untouched unless explicitly asked.
+- **Smallest complete change:** Reuse helpers/constants from `SkinHelpers.lua` instead of duplicating local colors or button chrome. Keep semantic colors (quest difficulty, item rarity, hostile red, rested blue, emerald health) intact.
+- **Exact file casing:** Linux/Proton paths are case-sensitive; match `.toc` and `Media/` paths identically.
+
+## WoW Forever (`16001` / 12.0-Engine) Rules & Gotchas
+1. **Never mutate Blizzard global tables/strings/colors.** Calling `NORMAL_FONT_COLOR:SetRGB(...)` or rewriting global strings (`RANGE_INDICATOR`, `NORMAL_QUEST_DISPLAY`) taints combat execution (e.g., `BuffFrame.lua:1437` secret-table error storm). Recolor `FontObject`s or rendered `FontString`s directly.
+2. **No custom fields or `HookScript` on secure combat frames.** Store state for aura buttons, unit frames, `ActionButton*`, and XP bars in **local weak-keyed tables** (`setmetatable({}, { __mode = "k" })`). Route `hooksecurefunc` callbacks through `NS.SafeHook` (`pcall` → `NS.RecordError`).
+3. **Guard every secret value & measurement.** Wrap `IsForbidden()`, `IsShown()`, `GetName()`, `GetAtlas()`, `GetTexture()`, `GetAlpha()`, `GetText()`, `GetStatusBarColor()`, and geometry calls with `NS.IsSecret` / `NS.SafeIsShown` / `NS.SafeString` / `pcall`-guarded `SafeMeasure`. Skip `EnumerateFrames()` scans and bag-slot skinning during `InCombatLockdown()`, and always exclude `"nameplate"`.
+4. **Lua traps:** Never write `ipairs({ _G.Foo, _G.Bar })` (stops at first `nil`); iterate string names instead. Never write `cond and boolExpr or true` (`false or true == true`). Keep matching Y offsets on paired `TOPLEFT`/`TOPRIGHT` anchors when calling `SetHeight`.
+5. **Action-bar end-caps & bar scans:** Blizzard's gold gryphons (`UI-HUD-ActionBar-Gryphon-Left`/`Right`, `154×94`) use a **mute + overlay** pattern (`SetAlpha(0)` locked + separate `1:1` square overlay in `endCapSet`). Always keep `MicroMenu`, `*MicroButton`, and `ExhaustionTick` skipped in `ShouldSkipArtChild`, and keep `ExhaustionLevelFillBar` / `BarFrameTexture` in `xpProtected`, or `ScanBarArtTree()` will crush them to dark `P.ironTint`.
+6. **Atlas-backed `StatusBar`s:** Pre-colored 12.0 atlases report `(1, 1, 1)` vertex color and turn solid white under `StatusBar.tga`; `NS.SkinStatusBar(bar, fallback)` applies the theme fallback only when `r, g, b > 0.94`. Check both `.healthbar`/`.manabar` and `.HealthBar`/`.ManaBar`.
+7. **Textures & tint multiplication:**
+   - `BackdropTemplate` rotates `edgeFile` Tiles `2` (Top) & `3` (Bottom) 90° CW — store **all 4 edge tiles vertically**.
+   - `SetBackdropColor` multiplies texture RGB; passing dark colors onto `GrimoireBg.tga` crushes it to `#000000`. Use `NS.BgSlate` (`{ 1, 1, 1, 0.96 }`) for `GrimoireBg.tga`, `NS.BorderIron` (`{ 0.66, 0.80, 0.56, 1.0 }`) for `GothicBorder.tga`, or `NS.WHITE_TEX` for flat lifted slate fills (`NS.PaneBg`).
+   - All `.tga` files must be uncompressed 32-bit RGBA (`type=2, bpp=32`), power-of-two, zero green chroma residue.
+8. **Static TTF fonts & missing glyphs:** Addon fonts must be static TrueType (`\x00\x01\x00\x00`, no `fvar`). `GothicBody.ttf` and `GothicHeader.ttf` lack `●` (`U+25CF`, used by `RANGE_INDICATOR`) and `▸`/`◄`/`►` (`U+25B8`/`U+25C4`/`U+25BA`). Use `•` (`U+2022`) or `·` (`U+00B7`) instead — `verify_addon.py` enforces this.
+9. **Panels, gossip, bags & animations:**
+   - Lift inline dark hex escapes (`|cff000000...|r`) via `LiftInlineDarkInk` on `GossipFrame` / `QuestFrame` text.
+   - Never hide interactive containers like `DetailsFrame.BackFrame`.
+   - `MinimalScrollBar` thumbs live on `sb.Track.Thumb`.
+   - `ItemTextPrevPageButton`/`ItemTextNextPageButton` are icon buttons (use `SkinArrowButton`, not `SkinReadingButton`).
+   - Bags need opaque `"BACKGROUND"` sublevel `-8` backing on the bag frame itself (sublevels `-7`/`-6` for header strip/rule) to stop `ObjectiveTrackerFrame` bleed-through.
+   - Prefer zero-CPU GPU-only `parentFrame:CreateAnimationGroup()` + `anim:SetTarget(tex)` over `OnUpdate` scripts.
+10. **Licensing note:** The addon code and custom textures currently have no `LICENSE` file (all rights reserved by default). Bundled fonts in `GrimoireUI/Media/Fonts/` are licensed under **SIL Open Font License 1.1**.
