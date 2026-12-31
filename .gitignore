@@ -5,5 +5,8 @@ Thumbs.db
 *.bak
 *.zip
 dist/
+.release/
+wowless/
+*.log
 scratch/
 raw/

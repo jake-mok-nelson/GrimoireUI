@@ -478,20 +478,32 @@ local function CopyDefaults(dst, src)
     end
 end
 
+local function SafeText(val)
+    if (NS.IsSecret and NS.IsSecret(val)) or (issecretvalue ~= nil and issecretvalue(val)) then
+        return "<secret>"
+    end
+    return tostring(val)
+end
+
 function NS.Print(msg)
     local prefix = NS.FormatTitle() .. ": "
     if DEFAULT_CHAT_FRAME and DEFAULT_CHAT_FRAME.AddMessage then
-        DEFAULT_CHAT_FRAME:AddMessage(prefix .. tostring(msg))
+        DEFAULT_CHAT_FRAME:AddMessage(prefix .. SafeText(msg))
     end
 end
 
 NS._errors = {}
 local errorSeen = {}
+local errorSeenCount = 0
 
 function NS.RecordError(source, err)
-    local msg = tostring(source or "hook") .. ": " .. tostring(err)
+    local msg = SafeText(source or "hook") .. ": " .. SafeText(err)
     if not errorSeen[msg] then
+        if errorSeenCount >= 50 then
+            return
+        end
         errorSeen[msg] = 1
+        errorSeenCount = errorSeenCount + 1
         if #NS._errors < 10 then
             NS._errors[#NS._errors + 1] = msg
         end

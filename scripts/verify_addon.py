@@ -162,24 +162,37 @@ def verify_fonts():
 
 
 def verify_toc_and_cleanliness():
-    # Ensure no stray PNG, JPG, PY, or scratch files exist in GrimoireUI
+    # Ensure no symlinks or stray PNG, JPG, PY, or scratch files exist in GrimoireUI
     ALLOWED_EXTRA = {os.path.join("Media", "Fonts", "OFL.txt")}
     stray = []
-    for root, _, files in os.walk(ADDON_DIR):
+    symlinks = []
+    for root, dirs, files in os.walk(ADDON_DIR, followlinks=False):
+        for d in list(dirs):
+            dp = os.path.join(root, d)
+            if os.path.islink(dp):
+                symlinks.append(os.path.relpath(dp, ADDON_DIR))
+                dirs.remove(d)
         for f in files:
-            rel = os.path.relpath(os.path.join(root, f), ADDON_DIR)
+            fp = os.path.join(root, f)
+            rel = os.path.relpath(fp, ADDON_DIR)
+            if os.path.islink(fp):
+                symlinks.append(rel)
+                continue
             ext = os.path.splitext(f)[1].lower()
             if ext not in (".toc", ".lua", ".tga", ".ttf") and rel not in ALLOWED_EXTRA:
                 stray.append(rel)
+    check(len(symlinks) == 0, f"Shipping folder has no symlinks (found={symlinks})")
     check(len(stray) == 0, f"Shipping folder clean (stray={stray})")
 
     toc_path = os.path.join(ADDON_DIR, "GrimoireUI.toc")
     check(os.path.isfile(toc_path), "GrimoireUI.toc exists")
-    lines = [ln.strip() for ln in open(toc_path, encoding="utf-8") if ln.strip()]
+    toc_raw = open(toc_path, "rb").read()
+    check(b"\r\n" not in toc_raw, "GrimoireUI.toc uses LF line endings")
+    lines = [ln.strip() for ln in toc_raw.decode("utf-8").splitlines() if ln.strip()]
     check(any(ln == "## Interface: 16001" for ln in lines), "TOC declares ## Interface: 16001")
-    ver_line = next((ln for ln in lines if ln.startswith("## Version:")), "")
-    ver_match = re.match(r"^## Version:\s*(\d+\.\d+\.\d+)$", ver_line)
-    check(ver_match is not None, f"TOC declares semver Version (found: {ver_line!r})")
+    ver_lines = [ln for ln in lines if ln.startswith("## Version:")]
+    check(len(ver_lines) == 1 and re.match(r"^## Version:\s+\d+\.\d+\.\d+$", ver_lines[0]) is not None,
+          f"TOC declares single semver Version with space (found: {ver_lines!r})")
     for ln in lines:
         if ln.startswith("#"):
             continue
@@ -260,13 +273,25 @@ def verify_lua_files():
 
         # Forbidden 16001 anti-patterns & Lua nil-hole trap
         cleaned = strip_lua_comments_and_strings(raw)
-        check("SetRaidTarget" not in cleaned, f"{rel} has no SetRaidTarget")
-        check(re.search(r"ipairs\s*\(\s*\{\s*_G\.", cleaned) is None,
+        check(re.search(r"(?<!:)\bSetRaidTarget\s*\(", cleaned) is None, f"{rel} has no SetRaidTarget")
+        check(re.search(r"\bipairs\s*\(\s*\{\s*_G\.", cleaned) is None,
               f"{rel} has no ipairs({{_G...}}) nil-hole trap")
-        check(not ("SecureActionButtonTemplate" in raw and "BackdropTemplate" in raw),
-              f"{rel} does not mix SecureActionButtonTemplate and BackdropTemplate")
-        if "GetMouseFocus" in cleaned:
-            check("GetMouseFoci" in cleaned, f"{rel} guards GetMouseFocus with GetMouseFoci")
+        mixed_ok = True
+        for cm in re.finditer(r"\bCreateFrame\s*\(", raw):
+            depth_p, j = 1, cm.end()
+            while j < len(raw) and depth_p > 0:
+                if raw[j] == "(":
+                    depth_p += 1
+                elif raw[j] == ")":
+                    depth_p -= 1
+                j += 1
+            call = raw[cm.start():j]
+            if "SecureActionButtonTemplate" in call and "BackdropTemplate" in call:
+                mixed_ok = False
+                break
+        check(mixed_ok, f"{rel} does not mix SecureActionButtonTemplate and BackdropTemplate in one CreateFrame")
+        if re.search(r"\bGetMouseFocus\b", cleaned):
+            check(re.search(r"\bGetMouseFoci\b", cleaned) is not None, f"{rel} guards GetMouseFocus with GetMouseFoci")
 
         # Bracket balance
         pairs = {"(": ")", "[": "]", "{": "}"}

@@ -1,8 +1,11 @@
 ADDON   := GrimoireUI
-VERSION := $(shell awk '/^## Version:/ {print $$3}' $(ADDON)/$(ADDON).toc)
+TOC     := $(ADDON)/$(ADDON).toc
+VERSION := $(shell awk '/^## Version:/ {sub(/^## Version:[[:space:]]*/, ""); sub(/[[:space:]\r]*$$/, ""); print; exit}' "$(TOC)")
 DIST    := dist
 ZIP     := $(DIST)/$(ADDON)-$(VERSION).zip
 PYTHON  ?= python3
+
+export DEST
 
 .DEFAULT_GOAL := help
 .PHONY: help test install build clean
@@ -12,16 +15,17 @@ help: ## Show available targets
 
 test: ## Run off-client static checks (plus luacheck if installed)
 	$(PYTHON) scripts/verify_addon.py
-	@if command -v luacheck >/dev/null 2>&1; then luacheck $(ADDON); else echo "NOTE: luacheck not installed (skipping Lua lint)"; fi
+	@if command -v luacheck >/dev/null 2>&1; then luacheck "$(ADDON)"; else echo "NOTE: luacheck not installed (skipping Lua lint)"; fi
 
 install: test ## Verify and sync addon to WoW Forever AddOns directory
-	./scripts/install.sh $(if $(DEST),"$(DEST)",)
+	./scripts/install.sh
 
 build: test ## Package clean release ZIP under dist/
-	mkdir -p $(DIST)
-	rm -f $(ZIP)
-	zip -r $(ZIP) $(ADDON)
-	unzip -l $(ZIP)
+	@test -n "$(VERSION)" || { echo "ERROR: Could not read ## Version: from $(TOC)"; exit 1; }
+	mkdir -p "$(DIST)"
+	rm -f "$(ZIP)"
+	zip -ry "$(ZIP)" "$(ADDON)"
+	unzip -l "$(ZIP)"
 
 clean: ## Remove build artifacts and Python cache
-	rm -rf $(DIST) scripts/__pycache__
+	rm -rf "$(DIST)" __pycache__ scripts/__pycache__
