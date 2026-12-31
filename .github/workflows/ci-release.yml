@@ -1,0 +1,113 @@
+name: CI & Release
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install check tools
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil lua-check
+      - name: Run static checks and luacheck
+        run: make test
+
+  wowless:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: GrimoireUI
+      - uses: actions/checkout@v4
+        with:
+          repository: wowless/wowless
+          ref: 2c2432711f150360fd0fe3548ff71d435e00cbd6
+          submodules: true
+          path: wowless
+      - name: Install wowless build dependencies
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends autoconf-archive libltdl-dev ninja-build
+      - uses: actions/cache@v4
+        with:
+          path: wowless/vcpkg-cache
+          key: vcpkg-wowless-${{ runner.os }}-${{ hashFiles('wowless/vcpkg.json') }}
+          restore-keys: vcpkg-wowless-${{ runner.os }}-
+      - name: Build and run wowless (wowf / 16001)
+        working-directory: wowless
+        env:
+          VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/wowless/vcpkg-cache
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          cmake --preset default
+          cmake --build --preset default --target wowless_wowf wowf
+          build/wowless_wowf run -p wowf -l 3 \
+            --addondir "${{ github.workspace }}/GrimoireUI/GrimoireUI" \
+            -o "${{ github.workspace }}/wowless.log"
+      - name: Check wowless log for errors
+        run: |
+          LOG="${{ github.workspace }}/wowless.log"
+          grep -q 'using toc Interface/AddOns/GrimoireUI/GrimoireUI.toc' "$LOG"
+          grep -q 'sending event ADDON_LOADED ("GrimoireUI", false)' "$LOG"
+          # wowless calls os.exit(0) on Lua errors, so inspect the log directly
+          if grep -nE '^\[[0-9.]+\] error:' "$LOG"; then
+            echo "::error::wowless reported Lua errors (see wowless.log artifact)"
+            exit 1
+          fi
+          if grep -nE '^\[[0-9.]+\] warning:.*GrimoireUI' "$LOG"; then
+            echo "::error::wowless reported GrimoireUI warnings (see wowless.log artifact)"
+            exit 1
+          fi
+          echo "wowless wowf check passed: 0 errors, 0 GrimoireUI warnings."
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wowless-log
+          path: wowless.log
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [test, wowless]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: release-main
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check if TOC version is unreleased
+        id: ver
+        run: |
+          ver="$(awk '/^## Version:/ {print $3}' GrimoireUI/GrimoireUI.toc)"
+          if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid TOC version: '$ver'" >&2
+            exit 1
+          fi
+          echo "ver=${ver}" >> "$GITHUB_OUTPUT"
+          echo "tag=v${ver}" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v${ver}" >/dev/null; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Tag v${ver} already exists — skipping release."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Package addon
+        if: steps.ver.outputs.exists == 'false'
+        run: |
+          mkdir -p dist
+          zip -r "dist/GrimoireUI-${{ steps.ver.outputs.ver }}.zip" GrimoireUI
+          unzip -l "dist/GrimoireUI-${{ steps.ver.outputs.ver }}.zip"
+      - name: Publish GitHub Release
+        if: steps.ver.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.ver.outputs.tag }}" \
+            "dist/GrimoireUI-${{ steps.ver.outputs.ver }}.zip" \
+            --target "${{ github.sha }}" \
+            --title "GrimoireUI ${{ steps.ver.outputs.tag }}" \
+            --generate-notes

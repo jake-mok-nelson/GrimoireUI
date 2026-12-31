@@ -163,19 +163,23 @@ def verify_fonts():
 
 def verify_toc_and_cleanliness():
     # Ensure no stray PNG, JPG, PY, or scratch files exist in GrimoireUI
+    ALLOWED_EXTRA = {os.path.join("Media", "Fonts", "OFL.txt")}
     stray = []
     for root, _, files in os.walk(ADDON_DIR):
         for f in files:
+            rel = os.path.relpath(os.path.join(root, f), ADDON_DIR)
             ext = os.path.splitext(f)[1].lower()
-            if ext not in (".toc", ".lua", ".tga", ".ttf"):
-                stray.append(os.path.relpath(os.path.join(root, f), ADDON_DIR))
+            if ext not in (".toc", ".lua", ".tga", ".ttf") and rel not in ALLOWED_EXTRA:
+                stray.append(rel)
     check(len(stray) == 0, f"Shipping folder clean (stray={stray})")
 
     toc_path = os.path.join(ADDON_DIR, "GrimoireUI.toc")
     check(os.path.isfile(toc_path), "GrimoireUI.toc exists")
     lines = [ln.strip() for ln in open(toc_path, encoding="utf-8") if ln.strip()]
     check(any(ln == "## Interface: 16001" for ln in lines), "TOC declares ## Interface: 16001")
-    check(any(ln.startswith("## Version: 1.0.0") for ln in lines), "TOC declares Version 1.0.0")
+    ver_line = next((ln for ln in lines if ln.startswith("## Version:")), "")
+    ver_match = re.match(r"^## Version:\s*(\d+\.\d+\.\d+)$", ver_line)
+    check(ver_match is not None, f"TOC declares semver Version (found: {ver_line!r})")
     for ln in lines:
         if ln.startswith("#"):
             continue

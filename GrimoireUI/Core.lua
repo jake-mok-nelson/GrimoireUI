@@ -1,7 +1,8 @@
 local ADDON_NAME, NS = ...
 GrimoireUI = NS
 NS.Name = ADDON_NAME or "GrimoireUI"
-NS.Version = "1.0.0"
+local metaVersion = C_AddOns and C_AddOns.GetAddOnMetadata and C_AddOns.GetAddOnMetadata(NS.Name, "Version")
+NS.Version = (type(metaVersion) == "string" and metaVersion ~= "") and metaVersion or "dev"
 
 ---------------------------------------------------------------------------
 -- Theme Registry (Zero new TGAs required — switches cleanly on /reload)
