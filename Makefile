@@ -13,8 +13,9 @@ export DEST
 help: ## Show available targets
 	@grep -E '^[a-zA-Z_-]+:.*##' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*##"}; {printf "  %-10s %s\n", $$1, $$2}'
 
-test: ## Run off-client static checks (plus luacheck if installed)
+test: ## Run off-client static checks, Lua unit self-tests, and luacheck
 	$(PYTHON) scripts/verify_addon.py
+	@if command -v lua5.1 >/dev/null 2>&1; then lua5.1 scripts/run_selftests.lua; elif command -v lua >/dev/null 2>&1; then lua scripts/run_selftests.lua; else echo "NOTE: lua not installed (skipping unit self-tests)"; fi
 	@if command -v luacheck >/dev/null 2>&1; then luacheck "$(ADDON)"; else echo "NOTE: luacheck not installed (skipping Lua lint)"; fi
 
 install: test ## Verify and sync addon to WoW Forever AddOns directory

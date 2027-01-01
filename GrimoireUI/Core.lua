@@ -226,7 +226,6 @@ NS.Media = {
     GothicBorderAccent = NS.FormatTexturePath("GothicBorderAccent"),
     GrimoireBg         = NS.FormatTexturePath("GrimoireBg"),
     EndCapLeft         = NS.FormatTexturePath("EndCap_Left"),
-    EndCapRight        = NS.FormatTexturePath("EndCap_Right"),
     ButtonFrame        = NS.FormatTexturePath("ButtonFrame"),
     ButtonFrameAccent  = NS.FormatTexturePath("ButtonFrameAccent"),
     ButtonPlate        = NS.FormatTexturePath("ButtonPlate"),
@@ -265,6 +264,7 @@ NS.Defaults = {
     enabled = true,
     theme = "shadow",
     minimapAngle = 225,
+    castBarPos = nil,
     modules = {
         fonts      = true,
         actionBars = true,
@@ -468,10 +468,10 @@ function NS.IsModuleEnabled(name)
 end
 
 function NS.ShouldSkinCastBar()
-    if not NS.IsModuleEnabled("unitFrames") then
+    if not GrimoireUIDB or not GrimoireUIDB.enabled then
         return false
     end
-    local mode = GrimoireUIDB and GrimoireUIDB.modules and GrimoireUIDB.modules.castBar
+    local mode = GrimoireUIDB.modules and GrimoireUIDB.modules.castBar
     if mode == true then
         return true
     elseif mode == false then
@@ -772,6 +772,20 @@ function NS:RunSelfTests()
         assert(NS.ColorHex({ 1, 0, 0.5, 1 }) == "|cffff0080")
     end)
 
+    test("ShouldSkinCastBar respects castBar mode independently of unitFrames", function()
+        local savedDB = GrimoireUIDB
+        local ok, err = pcall(function()
+            GrimoireUIDB = { enabled = true, modules = { unitFrames = false, castBar = true } }
+            assert(NS.ShouldSkinCastBar() == true)
+            GrimoireUIDB = { enabled = true, modules = { unitFrames = true, castBar = false } }
+            assert(NS.ShouldSkinCastBar() == false)
+            GrimoireUIDB = { enabled = false, modules = { unitFrames = true, castBar = true } }
+            assert(NS.ShouldSkinCastBar() == false)
+        end)
+        GrimoireUIDB = savedDB
+        if not ok then error(err) end
+    end)
+
     NS.Print(string.format("PASS (%d/%d tests)", passed, total))
     return passed == total
 end
@@ -847,7 +861,7 @@ function NS:ToggleConfigFrame()
         fAcc:EnableMouse(false)
         fAcc:SetBackdrop({ edgeFile = NS.Media.GothicBorderAccent, edgeSize = 14 })
         fAcc:SetBackdropBorderColor(NS.UnpackColor(P.amethyst, 0.90))
-        NS.AttachBreathe(fAcc, fAcc, 0.65, 1.0, 3.4)
+        NS.AttachBreathe(fAcc, fAcc, 0.40, 1.0, 2.4)
     end
 
     if NS.IsModuleEnabled("animations") and f.CreateAnimationGroup then
@@ -877,7 +891,7 @@ function NS:ToggleConfigFrame()
     rule:SetPoint("RIGHT", strip, "BOTTOMRIGHT", -4, 0)
     rule:SetTexture(NS.Media.Divider)
     rule:SetVertexColor(NS.UnpackColor(P.amethyst, 0.85))
-    NS.AttachBreathe(f, rule, 0.62, 0.95, 3.4)
+    NS.AttachBreathe(f, rule, 0.40, 1.0, 2.4)
 
     local crest = f:CreateTexture(nil, "OVERLAY", nil, 3)
     crest:SetSize(18, 18)
@@ -926,7 +940,8 @@ function NS:ToggleConfigFrame()
     sub:SetPoint("TOPLEFT", f, "TOPLEFT", 18, -48)
     sub:SetFont(NS.Media.Fonts.Body, 11, "")
     sub:SetTextColor(NS.UnpackColor(P.smokeText))
-    sub:SetText("Shadow / Soul Shard  ·  v" .. NS.Version .. "  (reload applies)")
+    local activeLabel = (NS.Themes[NS.ActiveTheme] and NS.Themes[NS.ActiveTheme].label) or NS.ActiveTheme
+    sub:SetText(activeLabel .. "  ·  v" .. NS.Version .. "  (reload applies)")
 
     -- Lifted slate pane with hairline border & amethyst corner L-ticks
     local pane = CreateFrame("Frame", nil, f, bt)
@@ -947,9 +962,10 @@ function NS:ToggleConfigFrame()
         dirty = true
         sub:SetTextColor(NS.UnpackColor(NS.SectionHeader))
         sub:SetText("Changes pending  ·  Click Reload UI to apply")
-        if reloadBtn and reloadBtn.SetBackdropBorderColor then
-            reloadBtn:SetBackdropBorderColor(NS.UnpackColor(P.amethyst))
-            reloadBtn:SetBackdropColor(NS.UnpackColor(P.btnDirtyBg))
+        local plate = reloadBtn and reloadBtn._grimoirePlate
+        if plate and plate.SetBackdropBorderColor then
+            plate:SetBackdropBorderColor(NS.UnpackColor(P.amethyst))
+            plate:SetBackdropColor(NS.UnpackColor(P.btnDirtyBg))
         end
         if reloadLbl then
             reloadLbl:SetText("Reload UI *")
@@ -1040,32 +1056,16 @@ function NS:ToggleConfigFrame()
     local function MakeFlatBtn(text, w, h, borderColor)
         local b = CreateFrame("Button", nil, f, bt)
         b:SetSize(w, h)
-        local bc = borderColor or P.silverEdge
-        if b.SetBackdrop then
-            b:SetBackdrop({ bgFile = NS.Media.ButtonPlate, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
-            b:SetBackdropColor(NS.UnpackColor(NS.PaneBg))
-            b:SetBackdropBorderColor(NS.UnpackColor(bc, 0.85))
-        end
         local t = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         t:SetPoint("CENTER")
         t:SetFont(NS.Media.Fonts.Body, 12, "")
-        t:SetTextColor(NS.UnpackColor(P.boneText))
         t:SetText(text)
-        b:SetScript("OnEnter", function()
-            if b.SetBackdropBorderColor then
-                b:SetBackdropBorderColor(NS.UnpackColor(P.amethyst, 1.0))
-                b:SetBackdropColor(NS.UnpackColor(P.btnHoverBg))
-            end
-        end)
-        b:SetScript("OnLeave", function()
-            local isDirtyReload = (b == reloadBtn and dirty)
-            if b.SetBackdropBorderColor then
-                b:SetBackdropBorderColor(NS.UnpackColor(isDirtyReload and P.amethyst or bc, 0.85))
-                if isDirtyReload then
-                    b:SetBackdropColor(NS.UnpackColor(P.btnDirtyBg))
-                else
-                    b:SetBackdropColor(NS.UnpackColor(NS.PaneBg))
-                end
+        b.Text = t
+        NS.StyleFlatButton(b, borderColor or P.silverEdge, NS.PaneBg, P.amethyst)
+        b:HookScript("OnLeave", function()
+            if b == reloadBtn and dirty and b._grimoirePlate and b._grimoirePlate.SetBackdropBorderColor then
+                b._grimoirePlate:SetBackdropBorderColor(NS.UnpackColor(P.amethyst, 0.85))
+                b._grimoirePlate:SetBackdropColor(NS.UnpackColor(P.btnDirtyBg))
             end
         end)
         return b, t

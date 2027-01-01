@@ -58,7 +58,7 @@ local function LockEndCapTexture(tex)
     end
 end
 
-local function ApplyEndCap(tex, texPath, show)
+local function ApplyEndCap(tex, isRight, show)
     if not NS.IsSafeObject(tex) then
         return
     end
@@ -70,20 +70,20 @@ local function ApplyEndCap(tex, texPath, show)
     local cap = tex._grimoireCap
     if not cap then
         cap = parent:CreateTexture(nil, "OVERLAY", nil, 4)
-        cap:SetTexture(texPath)
-        cap:SetTexCoord(0, 1, 0, 1)
+        cap:SetTexture(NS.Media.EndCapLeft)
+        cap:SetTexCoord(isRight and 1 or 0, isRight and 0 or 1, 0, 1)
         cap:SetVertexColor(1, 1, 1, 1)
         local h = SafeMeasure(tex, "GetHeight")
         local size = (h and h > 40)
             and math.max(118, math.min(144, math.floor(h * 1.32)))
             or 128
-        local isRight = (texPath == NS.Media.EndCapRight)
         cap:SetSize(size, size)
         cap:SetPoint("BOTTOM", tex, "BOTTOM", isRight and -22 or 22, -2)
         tex._grimoireCap = cap
         endCapSet[cap] = true -- prevent TintFrameRegions / scanners from tinting our gargoyle
     end
-    cap:SetTexture(texPath)
+    cap:SetTexture(NS.Media.EndCapLeft)
+    cap:SetTexCoord(isRight and 1 or 0, isRight and 0 or 1, 0, 1)
     cap:SetVertexColor(1, 1, 1, 1)
 
     if not endCapSet[tex] then
@@ -124,11 +124,11 @@ local function SkinEndCaps()
         local bar = _G[barName]
         if NS.IsSafeObject(bar) then
             if NS.IsSafeObject(bar.EndCaps) then
-                ApplyEndCap(bar.EndCaps.LeftEndCap, NS.Media.EndCapLeft, show)
-                ApplyEndCap(bar.EndCaps.RightEndCap, NS.Media.EndCapRight, show)
+                ApplyEndCap(bar.EndCaps.LeftEndCap, false, show)
+                ApplyEndCap(bar.EndCaps.RightEndCap, true, show)
             end
-            ApplyEndCap(bar.LeftEndCap, NS.Media.EndCapLeft, show)
-            ApplyEndCap(bar.RightEndCap, NS.Media.EndCapRight, show)
+            ApplyEndCap(bar.LeftEndCap, false, show)
+            ApplyEndCap(bar.RightEndCap, true, show)
         end
     end
     -- Dynamic discovery via ActionButton1 parent chain
@@ -136,15 +136,15 @@ local function SkinEndCaps()
     for i = 1, #dynParents do
         local bar = dynParents[i]
         if NS.IsSafeObject(bar.EndCaps) then
-            ApplyEndCap(bar.EndCaps.LeftEndCap, NS.Media.EndCapLeft, show)
-            ApplyEndCap(bar.EndCaps.RightEndCap, NS.Media.EndCapRight, show)
+            ApplyEndCap(bar.EndCaps.LeftEndCap, false, show)
+            ApplyEndCap(bar.EndCaps.RightEndCap, true, show)
         end
-        ApplyEndCap(bar.LeftEndCap, NS.Media.EndCapLeft, show)
-        ApplyEndCap(bar.RightEndCap, NS.Media.EndCapRight, show)
+        ApplyEndCap(bar.LeftEndCap, false, show)
+        ApplyEndCap(bar.RightEndCap, true, show)
     end
     -- Classic fallbacks
-    ApplyEndCap(_G.MainMenuBarLeftEndCap, NS.Media.EndCapLeft, show)
-    ApplyEndCap(_G.MainMenuBarRightEndCap, NS.Media.EndCapRight, show)
+    ApplyEndCap(_G.MainMenuBarLeftEndCap, false, show)
+    ApplyEndCap(_G.MainMenuBarRightEndCap, true, show)
 end
 
 local function TintFrameRegions(frame, color, skipSet)
@@ -260,7 +260,7 @@ local function ScanBarArtTree(root, depth)
                         local cx = SafeMeasure(r, "GetCenter")
                         isRight = (cx and cx > midX) or false
                     end
-                    ApplyEndCap(r, isRight and NS.Media.EndCapRight or NS.Media.EndCapLeft, showCaps)
+                    ApplyEndCap(r, isRight, showCaps)
                 else
                     NS.DesaturateAndTint(r, P.ironTint)
                 end
@@ -326,8 +326,7 @@ local function ScanAllFramesForEndCaps()
                         end
 
                         if matchedSide then
-                            local texPath = (matchedSide == "right") and NS.Media.EndCapRight or NS.Media.EndCapLeft
-                            ApplyEndCap(r, texPath, showCaps)
+                            ApplyEndCap(r, matchedSide == "right", showCaps)
                             discoveredParents[f] = true
                         end
                     end

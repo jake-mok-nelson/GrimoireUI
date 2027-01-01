@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Install check tools
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil lua-check
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends lua-check lua5.1
       - name: Run static checks and luacheck
         run: make test
       - uses: actions/checkout@v4

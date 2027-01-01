@@ -145,7 +145,7 @@ local function CreateMinimapButton(ringAnimCtl)
     ringGems:SetAllPoints(ring)
     ringGems:SetTexture(NS.Media.UnitFrameRingGems)
     ringGems:SetVertexColor(NS.UnpackColor(P.amethyst, 1))
-    NS.AttachBreathe(btn, ringGems, 0.58, 1.0, 3.2)
+    NS.AttachBreathe(btn, ringGems, 0.35, 1.0, 2.4)
 
     -- Emanating hover ripples anchored to the button, rendered below neighboring icons
     local rippleLayer = CreateFrame("Frame", nil, mm)

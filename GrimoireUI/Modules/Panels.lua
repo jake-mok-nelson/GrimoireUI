@@ -375,6 +375,20 @@ local function StripParchment(frame)
     end
 end
 
+local function TintBtnStateTextures(btn, baseTint, hiTint)
+    for _, m in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture", "GetHighlightTexture" }) do
+        if type(btn[m]) == "function" then
+            if m == "GetHighlightTexture" then
+                if hiTint then
+                    NS.DesaturateAndTint(btn[m](btn), hiTint)
+                end
+            else
+                NS.DesaturateAndTint(btn[m](btn), baseTint)
+            end
+        end
+    end
+end
+
 local function SkinDarkButton(btn)
     if not NS.IsSafeObject(btn) then
         return
@@ -393,11 +407,7 @@ local function SkinDarkButton(btn)
             end
         end
     end
-    for _, m in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture", "GetHighlightTexture" }) do
-        if type(btn[m]) == "function" then
-            NS.DesaturateAndTint(btn[m](btn), m == "GetHighlightTexture" and P.amethyst or P.ironTint)
-        end
-    end
+    TintBtnStateTextures(btn, P.ironTint, P.amethyst)
     if btn.GetRegions then
         local regs = { btn:GetRegions() }
         for i = 1, #regs do
@@ -1088,11 +1098,7 @@ local function SkinArrowButton(btn)
     if not NS.IsSafeObject(btn) then
         return
     end
-    for _, m in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture", "GetHighlightTexture" }) do
-        if type(btn[m]) == "function" then
-            NS.DesaturateAndTint(btn[m](btn), m == "GetHighlightTexture" and P.amethyst or P.silverEdge)
-        end
-    end
+    TintBtnStateTextures(btn, P.silverEdge, P.amethyst)
 end
 
 local function SkinQuestAndGossipPanels()
@@ -1228,11 +1234,7 @@ local function SkinNavButton(btn)
     end
     local arrow = btn.MenuArrowButton
     if NS.IsSafeObject(arrow) then
-        for _, m in ipairs({ "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture" }) do
-            if type(arrow[m]) == "function" then
-                NS.DesaturateAndTint(arrow[m](arrow), P.silverEdge)
-            end
-        end
+        TintBtnStateTextures(arrow, P.silverEdge, nil)
         if NS.IsSafeObject(arrow.Art) then
             NS.DesaturateAndTint(arrow.Art, P.silverEdge)
         end

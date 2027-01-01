@@ -32,7 +32,7 @@ local function OverlayPortraitRing(portrait, sizeScale)
     gems:SetAllPoints(ring)
     gems:SetVertexColor(NS.UnpackColor(P.amethyst, 1.0))
     portraitRingGems[portrait] = gems
-    NS.AttachBreathe(parent, gems, 0.58, 1.0, 3.2)
+    NS.AttachBreathe(parent, gems, 0.35, 1.0, 2.4)
 end
 
 local function StyleBarText(fs, size)
@@ -220,7 +220,7 @@ local function UpdateEliteWings(frame)
         wings:SetPoint("CENTER", anchor, "CENTER", 14, 0)
         wings:SetTexCoord(1, 0, 0, 1) -- orient wing arc outward around target portrait
         eliteWings[frame] = wings
-        NS.AttachBreathe(parent, wings, 0.72, 1.0, 2.4)
+        NS.AttachBreathe(parent, wings, 0.48, 1.0, 1.9)
     end
 
     if isElite then

@@ -282,7 +282,7 @@ function NS.ApplyGothicBackdrop(frame, opts)
             end
             acc:Show()
             if opts.animate and not acc._grimoireBreathe then
-                acc._grimoireBreathe = NS.AttachBreathe(acc, acc, 0.65, 0.96, 3.6)
+                acc._grimoireBreathe = NS.AttachBreathe(acc, acc, 0.40, 1.0, 2.6)
             end
         elseif bg._grimoireAccent then
             bg._grimoireAccent:Hide()
@@ -569,7 +569,7 @@ function NS.SkinWindow(frame, opts)
         gems:SetAllPoints(ring)
         gems:SetVertexColor(NS.UnpackColor(P.amethyst, 1.0))
         pc._grimoireRingGems = gems
-        NS.AttachBreathe(pc, gems, 0.58, 1.0, 3.2)
+        NS.AttachBreathe(pc, gems, 0.35, 1.0, 2.4)
     end
 
     -- Bottom/side tabs

@@ -180,6 +180,7 @@ local function HideBar()
     state.finishing = false
     state.finishKind = nil
     StopLiveAnims()
+    ui.frame:EnableMouse(false)
     ui.frame:SetScript("OnUpdate", nil)
     ui.frame:Hide()
 end
@@ -290,6 +291,7 @@ local function BeginCast(label, texture, startSec, endSec, isChannel, notInt, pr
     ui.flashOverlay:SetAlpha(0)
     ui.ripple:SetAlpha(0)
     ui.frame:SetAlpha(1)
+    ui.frame:EnableMouse(state.preview and true or false)
     ui.spellName:SetText(label or "Casting...")
     ui.icon:SetTexture(texture or DEFAULT_ICON)
 
@@ -337,9 +339,29 @@ local function EnsureUI()
     local bt = NS.GetBackdropTemplate and NS.GetBackdropTemplate() or nil
     local f = CreateFrame("Frame", "GrimoireCastBar", UIParent, bt)
     f:SetSize(BAR_W, BAR_H)
-    f:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, 175)
+    local pos = GrimoireUIDB and GrimoireUIDB.castBarPos
+    if type(pos) == "table" and pos.point and pos.relPoint and type(pos.x) == "number" and type(pos.y) == "number" then
+        f:SetPoint(pos.point, UIParent, pos.relPoint, pos.x, pos.y)
+    else
+        f:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, 175)
+    end
     f:SetFrameStrata("MEDIUM")
     f:SetFrameLevel(10)
+    f:SetClampedToScreen(true)
+    f:SetMovable(true)
+    f:RegisterForDrag("LeftButton")
+    f:SetScript("OnDragStart", function(self)
+        if state.preview then
+            self:StartMoving()
+        end
+    end)
+    f:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        local pt, _, rpt, x, y = self:GetPoint()
+        if GrimoireUIDB and pt and rpt and type(x) == "number" and type(y) == "number" then
+            GrimoireUIDB.castBarPos = { point = pt, relPoint = rpt, x = math.floor(x + 0.5), y = math.floor(y + 0.5) }
+        end
+    end)
     f:EnableMouse(false)
     if f.SetBackdrop then
         f:SetBackdrop({
@@ -499,7 +521,7 @@ local function EnsureUI()
     local medGems = med:CreateTexture(nil, "OVERLAY", nil, 3)
     medGems:SetAllPoints(medRing)
     medGems:SetTexture(NS.Media.UnitFrameRingGems)
-    NS.AttachBreathe(med, medGems, 0.55, 1.0, 2.2)
+    NS.AttachBreathe(med, medGems, 0.35, 1.0, 2.0)
 
     -- Medallion completion ripple ring
     local ripple = med:CreateTexture(nil, "OVERLAY", nil, 4)
