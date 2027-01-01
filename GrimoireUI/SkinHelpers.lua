@@ -603,18 +603,18 @@ function NS.SkinWindow(frame, opts)
         vignette = opts.vignette ~= false,
     })
 
-    -- Subtle GPU fade-in settle matching /grimoire popup (skip protected frames to stay taint-free)
-    if NS.IsModuleEnabled("animations") and frame.CreateAnimationGroup and frame.HookScript and not frame._grimoireShowAnim then
-        local isProt = frame.IsProtected and frame:IsProtected()
-        local animTarget = (not isProt) and frame or frame._grimoireBg
+    -- Subtle GPU fade-in on gothic backing only (never hides panel content or WorldMapFrame canvas)
+    if NS.IsModuleEnabled("animations") and opts.showAnim ~= false and not frame.ScrollContainer
+        and frame.CreateAnimationGroup and frame.HookScript and not frame._grimoireShowAnim then
+        local animTarget = frame._grimoireBg
         if NS.IsSafeObject(animTarget) then
             frame._grimoireShowAnim = true
             local showAg = frame:CreateAnimationGroup()
             local fade = showAg:CreateAnimation("Alpha")
             fade:SetTarget(animTarget)
-            fade:SetFromAlpha(0)
+            fade:SetFromAlpha(0.55)
             fade:SetToAlpha(1)
-            fade:SetDuration(0.18)
+            fade:SetDuration(0.16)
             fade:SetSmoothing("OUT")
             frame:HookScript("OnShow", function()
                 showAg:Stop()

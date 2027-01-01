@@ -176,6 +176,7 @@ local function SkinNamedPanel(name)
         opts.headerOffset = -30
     elseif name == "WorldMapFrame" then
         opts.headerLine = false
+        opts.showAnim = false
         opts.bg = READING_BG_SLATE
         opts.border = READING_BORDER_IRON
         opts.edgeSize = 14
