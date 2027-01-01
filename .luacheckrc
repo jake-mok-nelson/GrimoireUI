@@ -18,9 +18,9 @@ read_globals = {
     -- Core WoW globals & utilities
     "BackdropTemplateMixin", "C_AddOns", "C_Timer", "CreateFrame",
     "EnumerateFrames", "EventUtil", "GameTooltip", "GetCursorPosition",
-    "GetMinimapShape", "GetMouseFoci", "GetMouseFocus", "InCombatLockdown",
+    "GetMinimapShape", "GetMouseFoci", "GetMouseFocus", "GetTime", "InCombatLockdown",
     "IsAddOnLoaded", "ReloadUI", "UIParent", "UISpecialFrames",
-    "UnitClassification", "UnitCreatureFamily", "UnitExists", "UnitGUID",
+    "UnitCastingInfo", "UnitChannelInfo", "UnitClassification", "UnitCreatureFamily", "UnitExists", "UnitGUID",
     "UnitIsUnit", "UnitName", "hooksecurefunc", "issecretvalue",
     "strsplit", "strtrim", "tinsert", "RANGE_INDICATOR", "MICRO_BUTTONS",
     "DEFAULT_CHAT_FRAME", "NORMAL_FONT_COLOR", "GameFontNormal",

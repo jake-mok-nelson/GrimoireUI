@@ -10,22 +10,35 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ADDON_DIR = sys.argv[1] if len(sys.argv) > 1 else os.path.join(REPO_ROOT, "GrimoireUI")
 
 EXPECTED_TGAS = {
-    "GothicBorder.tga":  (256, 32,  True),
-    "GrimoireBg.tga":    (256, 256, False),
-    "EndCap_Left.tga":   (256, 256, True),
-    "EndCap_Right.tga":  (256, 256, True),
-    "ButtonFrame.tga":   (128, 128, True),
-    "ButtonGlow.tga":    (128, 128, True),
-    "MinimapRing.tga":   (512, 512, True),
-    "UnitFrameRing.tga": (256, 256, True),
-    "EliteWings.tga":    (256, 256, True),
+    "GothicBorder.tga":       (512, 64,  True),
+    "GothicBorderAccent.tga": (512, 64,  True),
+    "GrimoireBg.tga":         (256, 256, False),
+    "EndCap_Left.tga":        (256, 256, True),
+    "EndCap_Right.tga":       (256, 256, True),
+    "ButtonFrame.tga":        (128, 128, True),
+    "ButtonFrameAccent.tga":  (128, 128, True),
+    "ButtonPlate.tga":        (128, 32,  False),
+    "ButtonGlow.tga":         (128, 128, True),
+    "CornerOrnament.tga":     (64,  64,  True),
+    "Divider.tga":            (256, 16,  True),
+    "CastBarFinial.tga":      (128, 64,  True),
+    "CastBarEnergy.tga":      (256, 32,  False),
+    "CastBarSpark.tga":       (64,  64,  True),
+    "CastBarRunes.tga":       (256, 32,  True),
+    "MinimapRing.tga":        (512, 512, True),
+    "MinimapRunes.tga":       (512, 512, True),
+    "UnitFrameRing.tga":      (256, 256, True),
+    "UnitFrameRingGems.tga":  (256, 256, True),
+    "EliteWings.tga":         (256, 256, True),
     "StatusBar.tga":           (256, 32,  False),
     "CloseBtn.tga":            (64,  64,  True),
     "MinimapIcon.tga":         (128, 128, True),
     "Portrait_Imp.tga":        (128, 128, True),
     "Portrait_Voidwalker.tga": (128, 128, True),
     "Portrait_Succubus.tga":   (128, 128, True),
+    "Portrait_Felhunter.tga":  (128, 128, True),
     "Portrait_FelDemon.tga":   (128, 128, True),
+    "Portrait_Infernal.tga":   (128, 128, True),
 }
 
 EXPECTED_FONTS = ["GothicHeader.ttf", "GothicBody.ttf"]
@@ -242,7 +255,7 @@ def verify_lua_files():
             if f.endswith(".lua"):
                 lua_files.append(os.path.join(root, f))
     lua_files.sort()
-    check(len(lua_files) == 8, f"Expected 8 Lua files, found {len(lua_files)}")
+    check(len(lua_files) == 9, f"Expected 9 Lua files, found {len(lua_files)}")
 
     for path in lua_files:
         rel = os.path.relpath(path, ADDON_DIR)

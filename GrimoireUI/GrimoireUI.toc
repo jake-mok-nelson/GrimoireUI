@@ -11,6 +11,7 @@ SkinHelpers.lua
 Modules\Fonts.lua
 Modules\ActionBars.lua
 Modules\UnitFrames.lua
+Modules\CastBar.lua
 Modules\Minimap.lua
 Modules\TooltipsAndChat.lua
 Modules\Panels.lua

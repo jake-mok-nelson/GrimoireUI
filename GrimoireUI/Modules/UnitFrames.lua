@@ -1,11 +1,12 @@
 local _, NS = ...
 local P = NS.Palette
 
-local portraitRings = setmetatable({}, { __mode = "k" })
-local demonOverlays = setmetatable({}, { __mode = "k" })
-local eliteWings    = setmetatable({}, { __mode = "k" })
-local auraBorders   = setmetatable({}, { __mode = "k" })
-local castBarsDone  = setmetatable({}, { __mode = "k" })
+local portraitRings    = setmetatable({}, { __mode = "k" })
+local portraitRingGems = setmetatable({}, { __mode = "k" })
+local demonOverlays    = setmetatable({}, { __mode = "k" })
+local eliteWings       = setmetatable({}, { __mode = "k" })
+local auraBorders      = setmetatable({}, { __mode = "k" })
+local auraAccents      = setmetatable({}, { __mode = "k" })
 
 local function OverlayPortraitRing(portrait, sizeScale)
     if not NS.IsSafeObject(portrait) or portraitRings[portrait] then
@@ -26,6 +27,12 @@ local function OverlayPortraitRing(portrait, sizeScale)
         ring:SetSize(64, 64)
     end
     portraitRings[portrait] = ring
+    local gems = parent:CreateTexture(nil, "OVERLAY", nil, 5)
+    gems:SetTexture(NS.Media.UnitFrameRingGems)
+    gems:SetAllPoints(ring)
+    gems:SetVertexColor(NS.UnpackColor(P.amethyst, 1.0))
+    portraitRingGems[portrait] = gems
+    NS.AttachBreathe(parent, gems, 0.58, 1.0, 3.2)
 end
 
 local function StyleBarText(fs, size)
@@ -213,6 +220,7 @@ local function UpdateEliteWings(frame)
         wings:SetPoint("CENTER", anchor, "CENTER", 14, 0)
         wings:SetTexCoord(1, 0, 0, 1) -- orient wing arc outward around target portrait
         eliteWings[frame] = wings
+        NS.AttachBreathe(parent, wings, 0.72, 1.0, 2.4)
     end
 
     if isElite then
@@ -229,6 +237,7 @@ local function SyncAuraBorder(af, isDebuff)
     end
     local icon = af.Icon
     local b = auraBorders[af]
+    local ac = auraAccents[af]
     if not b then
         b = af:CreateTexture(nil, "OVERLAY", nil, 3)
         b:SetTexture(NS.Media.ButtonFrame)
@@ -239,6 +248,11 @@ local function SyncAuraBorder(af, isDebuff)
         end
         b:SetVertexColor(NS.UnpackColor(isDebuff and P.crimson or P.buffBorder))
         auraBorders[af] = b
+        ac = af:CreateTexture(nil, "OVERLAY", nil, 4)
+        ac:SetTexture(NS.Media.ButtonFrameAccent)
+        ac:SetAllPoints(b)
+        ac:SetVertexColor(NS.UnpackColor(isDebuff and P.crimson or P.amethyst, 0.85))
+        auraAccents[af] = ac
     end
 
     local info = af.buttonInfo
@@ -257,8 +271,10 @@ local function SyncAuraBorder(af, isDebuff)
     local hasAura = (not isExample) and NS.SafeIsShown(af, true) and hasTex and hasAlpha
 
     b:SetShown(hasAura)
+    if ac then ac:SetShown(hasAura) end
     if hasAura then
         b:SetVertexColor(NS.UnpackColor(isDebuff and P.crimson or P.buffBorder))
+        if ac then ac:SetVertexColor(NS.UnpackColor(isDebuff and P.crimson or P.amethyst, 0.85)) end
         if icon.SetTexCoord then
             pcall(icon.SetTexCoord, icon, 0.07, 0.93, 0.07, 0.93)
         end
@@ -275,39 +291,6 @@ local function SkinAuraButtons()
             local isDebuff = (name == "DebuffFrame")
             for i = 1, #container.auraFrames do
                 SyncAuraBorder(container.auraFrames[i], isDebuff)
-            end
-        end
-    end
-end
-
-local function SkinCastBar()
-    if not NS.ShouldSkinCastBar() then
-        return
-    end
-    for _, barName in ipairs({ "PlayerCastingBarFrame", "CastingBarFrame" }) do
-        local bar = _G[barName]
-        if NS.IsSafeObject(bar) and not castBarsDone[bar] then
-            castBarsDone[bar] = true
-            NS.SkinStatusBar(bar)
-            if bar.SetStatusBarColor then
-                bar:SetStatusBarColor(NS.UnpackColor(P.amethyst))
-            end
-            if NS.IsSafeObject(bar.Border) then
-                bar.Border:SetAlpha(0)
-            end
-            if NS.IsSafeObject(bar.BorderShield) then
-                NS.DesaturateAndTint(bar.BorderShield, P.silverEdge)
-            end
-            NS.ApplyGothicBackdrop(bar, {
-                bg = P.bgPrimary,
-                border = P.silverEdge,
-                edgeSize = 10,
-                inset = 2,
-                pad = 2,
-                levelOffset = -1,
-            })
-            if NS.IsSafeObject(bar.Text) and bar.Text.SetTextColor then
-                bar.Text:SetTextColor(NS.UnpackColor(P.boneText))
             end
         end
     end
@@ -402,6 +385,4 @@ NS:RegisterModule("unitFrames", function()
             NS.RecordError("UNIT_AURA", err)
         end
     end)
-
-    SkinCastBar()
 end)

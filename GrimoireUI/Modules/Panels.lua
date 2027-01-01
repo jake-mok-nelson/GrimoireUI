@@ -61,16 +61,20 @@ local function SkinBagSlots(bagFrame)
                 itemBtn._grimoireSlot = true
                 for _, field in ipairs({ "ItemSlotBackground", "Background", "SlotBackground" }) do
                     if NS.IsSafeObject(itemBtn[field]) then
-                        NS.DesaturateAndTint(itemBtn[field], { 0.30, 0.26, 0.38, 0.85 })
+                        NS.DesaturateAndTint(itemBtn[field], P.ironTint)
                     end
                 end
                 if itemBtn.GetNormalTexture then
-                    NS.DesaturateAndTint(itemBtn:GetNormalTexture(), { 0.36, 0.31, 0.45, 0.85 })
+                    NS.DesaturateAndTint(itemBtn:GetNormalTexture(), P.paneEdge)
                 end
                 local border = itemBtn:CreateTexture(nil, "OVERLAY", nil, 1)
                 border:SetTexture(NS.Media.ButtonFrame)
                 border:SetAllPoints(itemBtn)
                 border:SetVertexColor(NS.UnpackColor(P.silverEdge, 0.72))
+                local accent = itemBtn:CreateTexture(nil, "OVERLAY", nil, 2)
+                accent:SetTexture(NS.Media.ButtonFrameAccent)
+                accent:SetAllPoints(itemBtn)
+                accent:SetVertexColor(NS.UnpackColor(P.amethyst, 0.75))
             end
         end
     end
@@ -107,10 +111,11 @@ local function DecorateReadingHeader(frame)
     bg._grimoireHeaderStrip = strip
 
     local rule = host:CreateTexture(nil, ruleLayer, nil, ruleSub)
-    rule:SetHeight(1)
-    rule:SetPoint("TOPLEFT", strip, "BOTTOMLEFT", 4, 0)
-    rule:SetPoint("TOPRIGHT", strip, "BOTTOMRIGHT", -4, 0)
-    rule:SetColorTexture(NS.UnpackColor(P.voidViolet, 0.85))
+    rule:SetHeight(10)
+    rule:SetPoint("LEFT", strip, "BOTTOMLEFT", 4, 0)
+    rule:SetPoint("RIGHT", strip, "BOTTOMRIGHT", -4, 0)
+    rule:SetTexture(NS.Media.Divider)
+    rule:SetVertexColor(NS.UnpackColor(P.amethyst, 0.85))
     bg._grimoireHeaderRule = rule
 
     local name = frame.GetName and frame:GetName()
@@ -513,15 +518,19 @@ local function SkinReadingButton(btn, variant)
 
     local isPrimary = (variant == "primary")
     local isDanger = (variant == "danger")
-    local baseBorder = isPrimary and { 0.56, 0.36, 0.80, 0.95 } or { 0.44, 0.39, 0.52, 0.88 }
+    local baseBorder = isPrimary and P.amethyst or P.silverEdge
+    local baseBorderAlpha = isPrimary and 0.90 or 0.88
     local hoverBorder = isDanger and P.crimson or P.amethyst
-    local baseBg = isPrimary and { 0.14, 0.10, 0.22, 0.96 } or { 0.095, 0.075, 0.13, 0.95 }
+    local baseBg = isPrimary and P.btnHoverBg or P.paneBg
+    local baseBgAlpha = isPrimary and 0.96 or 0.95
 
     local bg = NS.ApplyGothicBackdrop(btn, {
-        bgFile = WHITE_TEX,
+        bgFile = NS.Media.ButtonPlate,
         edgeFile = WHITE_TEX,
         bg = baseBg,
+        bgAlpha = baseBgAlpha,
         border = baseBorder,
+        borderAlpha = baseBorderAlpha,
         edgeSize = 1,
         inset = 0,
         pad = 0,
@@ -544,7 +553,7 @@ local function SkinReadingButton(btn, variant)
         end)
         btn:HookScript("OnLeave", function()
             if bg.SetBackdropBorderColor then
-                bg:SetBackdropBorderColor(NS.UnpackColor(baseBorder))
+                bg:SetBackdropBorderColor(NS.UnpackColor(baseBorder, baseBorderAlpha))
             end
         end)
     end
@@ -645,31 +654,6 @@ local function SkinScrollBar(sb)
     end
 end
 
-local function AddCornerTicks(bg, color, alpha)
-    if not NS.IsSafeObject(bg) or bg._grimoireTicks then
-        return
-    end
-    bg._grimoireTicks = true
-    local len = 10
-    local specs = {
-        { "TOPLEFT",     2, -2,  len, 1 },
-        { "TOPLEFT",     2, -2,  1, len },
-        { "TOPRIGHT",   -2, -2,  len, 1 },
-        { "TOPRIGHT",   -2, -2,  1, len },
-        { "BOTTOMLEFT",  2,  2,  len, 1 },
-        { "BOTTOMLEFT",  2,  2,  1, len },
-        { "BOTTOMRIGHT",-2,  2,  len, 1 },
-        { "BOTTOMRIGHT",-2,  2,  1, len },
-    }
-    for i = 1, #specs do
-        local pt, ox, oy, w, h = specs[i][1], specs[i][2], specs[i][3], specs[i][4], specs[i][5]
-        local t = bg:CreateTexture(nil, "OVERLAY", nil, 1)
-        t:SetPoint(pt, bg, pt, ox, oy)
-        t:SetSize(w, h)
-        t:SetColorTexture(NS.UnpackColor(color, alpha))
-    end
-end
-
 local function ApplyScrollBacking(sf)
     if not NS.IsSafeObject(sf) then
         return
@@ -685,7 +669,7 @@ local function ApplyScrollBacking(sf)
         pad = 5,
         levelOffset = -1,
     })
-    AddCornerTicks(bg, P.amethyst, 0.42)
+    NS.AddCornerTicks(bg, P.amethyst, 18, 0.55)
 
     local sfName = sf.GetName and sf:GetName()
     local sb = sf.ScrollBar or (sfName and _G[sfName .. "ScrollBar"])
@@ -707,12 +691,13 @@ local function SyncSectionDivider(anchor, relPoint, offsetY, width)
     local line = sectionDividers[anchor]
     if not line then
         line = parent:CreateTexture(nil, "OVERLAY", nil, 1)
-        line:SetHeight(1)
-        line:SetColorTexture(NS.UnpackColor(P.voidViolet, 0.72))
+        line:SetHeight(10)
+        line:SetTexture(NS.Media.Divider)
+        line:SetVertexColor(NS.UnpackColor(P.amethyst, 0.78))
         sectionDividers[anchor] = line
     end
     line:ClearAllPoints()
-    line:SetPoint("TOPLEFT", anchor, relPoint or "TOPLEFT", 0, offsetY)
+    line:SetPoint("TOPLEFT", anchor, relPoint or "TOPLEFT", 0, offsetY + 4)
     line:SetWidth(width or 255)
     line:SetShown(NS.SafeIsShown(anchor, false))
 end
@@ -785,6 +770,10 @@ local function SkinRewardButtonFrame(btn)
             icBorder:SetTexture(NS.Media.ButtonFrame)
             icBorder:SetAllPoints(icon)
             icBorder:SetVertexColor(NS.UnpackColor(P.silverEdge, 0.90))
+            local icAccent = btn:CreateTexture(nil, "OVERLAY", nil, 4)
+            icAccent:SetTexture(NS.Media.ButtonFrameAccent)
+            icAccent:SetAllPoints(icon)
+            icAccent:SetVertexColor(NS.UnpackColor(P.amethyst, 0.85))
         end
     end
 end
@@ -1372,7 +1361,8 @@ local function RefreshQuestLogRows()
             local sbg = NS.ApplyGothicBackdrop(sb, {
                 bgFile = WHITE_TEX,
                 edgeFile = WHITE_TEX,
-                bg = { 0.058, 0.044, 0.082, 0.96 },
+                bg = P.plinthBg,
+                bgAlpha = 0.96,
                 border = READING_PANE_EDGE,
                 edgeSize = 1,
                 inset = 0,
@@ -1471,7 +1461,8 @@ local function SkinWorldMapAndQuestLog()
         NS.ApplyGothicBackdrop(sc, {
             bgFile = WHITE_TEX,
             edgeFile = WHITE_TEX,
-            bg = { 0.058, 0.044, 0.082, 0.0 },
+            bg = P.plinthBg,
+            bgAlpha = 0.0,
             border = READING_PANE_EDGE,
             edgeSize = 1,
             inset = 0,

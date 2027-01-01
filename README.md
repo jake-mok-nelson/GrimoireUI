@@ -7,7 +7,7 @@ Scopes strictly to Blizzard UI elements (third-party addons like `Auctionator`, 
 ## Features
 - **Gothic Typography** — Bundled static `GothicHeader.ttf` & `GothicBody.ttf` with bone/ash text and semantic/rarity colors preserved.
 - **Action Bars & End-Caps** — Wrought-iron button borders, amethyst hover/active glow, custom horned gargoyle end-caps muting Blizzard's gold gryphons, readable monochrome bone Micro Menu icons, and high-contrast amethyst XP / moonlit-blue Rested XP bars.
-- **Unit Frames & Demon Portraits** — Custom rune portrait rings, `EliteWings`, emerald HP fallbacks (including Target-of-Target), and gothic Warlock pet portraits (`Imp`, `Voidwalker`, `Succubus`/`Sayaad`, `Felguard`/`Infernal`).
+- **Unit Frames & Demon Portraits** — Custom rune portrait rings, `EliteWings`, emerald HP fallbacks (including Target-of-Target), and gothic Warlock pet portraits (`Imp`, `Voidwalker`, `Succubus`/`Sayaad`, `Felhunter`/`Observer`, `Felguard`/`Doomguard`, `Infernal`).
 - **Minimap** — Cathedral rune ring with subtle GPU-only idle breathing pulse, visible Soul Shard settings button, and emanating hover shockwaves radiating across the map.
 - **Reading Panels, Map & Bags** — Neutral pewter-iron frames, obsidian slate backgrounds, recessed header strips, framed close buttons, flat gothic buttons, violet scrollbar thumbs, dark-ink inline color lifting on `GossipFrame` / `QuestFrame`, cleaned-up `WorldMapFrame` & `QuestMapFrame`, and opaque combined/individual bags.
 - **Config Popup (`/grimoire`)** — Grouped gothic toggles with custom amethyst gem pips, `Esc` support, dirty-state `Reload UI *` indicator, and `Blizzard Castbar` auto/on/off cycling.

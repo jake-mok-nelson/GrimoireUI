@@ -24,7 +24,7 @@ NS.Themes = {
         smokeText              = { 0.478, 0.439, 0.533, 1.00 }, -- #7A7088
         crimson                = { 0.722, 0.161, 0.239, 1.00 }, -- #B8293D
         healthGreen            = { 0.161, 0.639, 0.361, 1.00 }, -- #29A35C
-        borderIron             = { 0.660, 0.800, 0.560, 1.00 }, -- neutral pewter on GothicBorder.tga
+        borderIron             = { 0.620, 0.575, 0.680, 1.00 }, -- cool pewter on neutral GothicBorder.tga
         bgSlate                = { 1.000, 1.000, 1.000, 0.96 }, -- preserves GrimoireBg.tga
         paneBg                 = { 0.086, 0.067, 0.122, 0.94 },
         paneEdge               = { 0.360, 0.300, 0.440, 0.80 },
@@ -62,7 +62,7 @@ NS.Themes = {
         smokeText              = { 0.435, 0.525, 0.460, 1.00 },
         crimson                = { 0.722, 0.161, 0.239, 1.00 },
         healthGreen            = { 0.161, 0.639, 0.361, 1.00 },
-        borderIron             = { 0.540, 0.820, 0.500, 1.00 },
+        borderIron             = { 0.540, 0.660, 0.570, 1.00 },
         bgSlate                = { 0.720, 0.960, 0.720, 0.96 },
         paneBg                 = { 0.067, 0.102, 0.078, 0.94 },
         paneEdge               = { 0.260, 0.420, 0.310, 0.80 },
@@ -100,7 +100,7 @@ NS.Themes = {
         smokeText              = { 0.545, 0.455, 0.420, 1.00 },
         crimson                = { 0.780, 0.180, 0.180, 1.00 },
         healthGreen            = { 0.161, 0.639, 0.361, 1.00 },
-        borderIron             = { 0.880, 0.720, 0.460, 1.00 },
+        borderIron             = { 0.720, 0.600, 0.520, 1.00 },
         bgSlate                = { 0.980, 0.780, 0.640, 0.96 },
         paneBg                 = { 0.118, 0.071, 0.059, 0.94 },
         paneEdge               = { 0.460, 0.300, 0.240, 0.80 },
@@ -138,7 +138,7 @@ NS.Themes = {
         smokeText              = { 0.533, 0.439, 0.460, 1.00 },
         crimson                = { 0.860, 0.200, 0.280, 1.00 },
         healthGreen            = { 0.161, 0.639, 0.361, 1.00 },
-        borderIron             = { 0.860, 0.680, 0.500, 1.00 },
+        borderIron             = { 0.700, 0.560, 0.590, 1.00 },
         bgSlate                = { 0.960, 0.740, 0.760, 0.96 },
         paneBg                 = { 0.118, 0.063, 0.082, 0.94 },
         paneEdge               = { 0.440, 0.260, 0.310, 0.80 },
@@ -222,22 +222,35 @@ function NS.FormatTexturePath(name)
 end
 
 NS.Media = {
-    GothicBorder  = NS.FormatTexturePath("GothicBorder"),
-    GrimoireBg    = NS.FormatTexturePath("GrimoireBg"),
-    EndCapLeft    = NS.FormatTexturePath("EndCap_Left"),
-    EndCapRight   = NS.FormatTexturePath("EndCap_Right"),
-    ButtonFrame   = NS.FormatTexturePath("ButtonFrame"),
-    ButtonGlow    = NS.FormatTexturePath("ButtonGlow"),
-    MinimapRing   = NS.FormatTexturePath("MinimapRing"),
-    UnitFrameRing = NS.FormatTexturePath("UnitFrameRing"),
-    EliteWings    = NS.FormatTexturePath("EliteWings"),
+    GothicBorder       = NS.FormatTexturePath("GothicBorder"),
+    GothicBorderAccent = NS.FormatTexturePath("GothicBorderAccent"),
+    GrimoireBg         = NS.FormatTexturePath("GrimoireBg"),
+    EndCapLeft         = NS.FormatTexturePath("EndCap_Left"),
+    EndCapRight        = NS.FormatTexturePath("EndCap_Right"),
+    ButtonFrame        = NS.FormatTexturePath("ButtonFrame"),
+    ButtonFrameAccent  = NS.FormatTexturePath("ButtonFrameAccent"),
+    ButtonPlate        = NS.FormatTexturePath("ButtonPlate"),
+    ButtonGlow         = NS.FormatTexturePath("ButtonGlow"),
+    CornerOrnament     = NS.FormatTexturePath("CornerOrnament"),
+    Divider            = NS.FormatTexturePath("Divider"),
+    CastBarFinial      = NS.FormatTexturePath("CastBarFinial"),
+    CastBarEnergy      = NS.FormatTexturePath("CastBarEnergy"),
+    CastBarSpark       = NS.FormatTexturePath("CastBarSpark"),
+    CastBarRunes       = NS.FormatTexturePath("CastBarRunes"),
+    MinimapRing        = NS.FormatTexturePath("MinimapRing"),
+    MinimapRunes       = NS.FormatTexturePath("MinimapRunes"),
+    UnitFrameRing      = NS.FormatTexturePath("UnitFrameRing"),
+    UnitFrameRingGems  = NS.FormatTexturePath("UnitFrameRingGems"),
+    EliteWings         = NS.FormatTexturePath("EliteWings"),
     StatusBar          = NS.FormatTexturePath("StatusBar"),
     CloseBtn           = NS.FormatTexturePath("CloseBtn"),
     MinimapIcon        = NS.FormatTexturePath("MinimapIcon"),
     PortraitImp        = NS.FormatTexturePath("Portrait_Imp"),
     PortraitVoidwalker = NS.FormatTexturePath("Portrait_Voidwalker"),
     PortraitSuccubus   = NS.FormatTexturePath("Portrait_Succubus"),
+    PortraitFelhunter  = NS.FormatTexturePath("Portrait_Felhunter"),
     PortraitFelDemon   = NS.FormatTexturePath("Portrait_FelDemon"),
+    PortraitInfernal   = NS.FormatTexturePath("Portrait_Infernal"),
     Fonts = {
         Header = FONT_ROOT .. "GothicHeader.ttf",
         Body   = FONT_ROOT .. "GothicBody.ttf",
@@ -263,6 +276,7 @@ NS.Defaults = {
         endCaps        = true,
         upperBarTray   = true,
         demonPortraits = true,
+        animations     = true,
         castBar        = "auto", -- "auto" skips Blizzard castbar when OpulentCastingBars is loaded
     },
 }
@@ -293,6 +307,11 @@ local CANONICAL_MODULES = {
     demonportraits = "demonPortraits",
     demons         = "demonPortraits",
     petportraits   = "demonPortraits",
+    animations     = "animations",
+    animation      = "animations",
+    anim           = "animations",
+    effects        = "animations",
+    fx             = "animations",
     castbar        = "castBar",
 }
 
@@ -337,10 +356,12 @@ local DEMON_FAMILY_MAP = {
     sayaad     = "PortraitSuccubus",
     incubus    = "PortraitSuccubus",
     shivarra   = "PortraitSuccubus",
+    felhunter  = "PortraitFelhunter",
+    observer   = "PortraitFelhunter",
     felguard   = "PortraitFelDemon",
     wrathguard = "PortraitFelDemon",
     doomguard  = "PortraitFelDemon",
-    infernal   = "PortraitFelDemon",
+    infernal   = "PortraitInfernal",
 }
 
 function NS.ResolveDemonPortraitKey(family)
@@ -650,9 +671,9 @@ function NS:RunSelfTests()
     end
 
     test("UnpackColor returns RGBA", function()
-        local r, g, b, a = NS.UnpackColor(NS.Palette.amethyst)
+        local r, g, b, a = NS.UnpackColor(NS.Themes.shadow.amethyst)
         assert(math.abs(r - 0.608) < 0.001 and math.abs(g - 0.365) < 0.001 and math.abs(b - 0.898) < 0.001 and a == 1.0)
-        local _, _, _, ao = NS.UnpackColor(NS.Palette.bgPrimary, 0.5)
+        local _, _, _, ao = NS.UnpackColor(NS.Themes.shadow.bgPrimary, 0.5)
         assert(ao == 0.5)
     end)
 
@@ -662,6 +683,8 @@ function NS:RunSelfTests()
         assert(NS.NormalizeToggleKey("END CAPS") == "endCaps")
         assert(NS.NormalizeToggleKey("gargoyles") == "endCaps")
         assert(NS.NormalizeToggleKey("cast_bar") == "castBar")
+        assert(NS.NormalizeToggleKey("anim") == "animations")
+        assert(NS.NormalizeToggleKey("effects") == "animations")
         assert(NS.NormalizeToggleKey("nonexistent") == nil)
     end)
 
@@ -696,9 +719,10 @@ function NS:RunSelfTests()
         assert(NS.ResolveDemonPortraitKey("Sayaad") == "PortraitSuccubus")
         assert(NS.ResolveDemonPortraitKey("Succubus") == "PortraitSuccubus")
         assert(NS.ResolveDemonPortraitKey("Incubus") == "PortraitSuccubus")
-        assert(NS.ResolveDemonPortraitKey("Felhunter") == nil)
+        assert(NS.ResolveDemonPortraitKey("Felhunter") == "PortraitFelhunter")
+        assert(NS.ResolveDemonPortraitKey("Observer") == "PortraitFelhunter")
         assert(NS.ResolveDemonPortraitKey("Felguard") == "PortraitFelDemon")
-        assert(NS.ResolveDemonPortraitKey("Infernal") == "PortraitFelDemon")
+        assert(NS.ResolveDemonPortraitKey("Infernal") == "PortraitInfernal")
         assert(NS.ResolveDemonPortraitKey("Wolf") == nil)
         assert(NS.ResolveDemonPortraitKey(nil) == nil)
     end)
@@ -779,9 +803,10 @@ local MODULE_GROUPS = {
     {
         header = "UI & Panels",
         items = {
-            { key = "tooltips", label = "Tooltips" },
-            { key = "chat",     label = "Chat & Popups" },
-            { key = "panels",   label = "Blizzard Panels & Bags" },
+            { key = "tooltips",   label = "Tooltips" },
+            { key = "chat",       label = "Chat & Popups" },
+            { key = "panels",     label = "Blizzard Panels & Bags" },
+            { key = "animations", label = "Subtle Animations & Effects" },
         },
     },
 }
@@ -799,7 +824,7 @@ function NS:ToggleConfigFrame()
     local P = NS.Palette
     local bt = NS.GetBackdropTemplate and NS.GetBackdropTemplate() or nil
     local f = CreateFrame("Frame", "GrimoireUIConfigFrame", UIParent, bt)
-    f:SetSize(320, 520)
+    f:SetSize(320, 542)
     f:SetPoint("CENTER")
     f:SetFrameStrata("DIALOG")
     f:EnableMouse(true)
@@ -816,6 +841,27 @@ function NS:ToggleConfigFrame()
         f:SetBackdrop(NS.BuildBackdropSpec(14, 4))
         f:SetBackdropColor(NS.UnpackColor(NS.BgSlate))
         f:SetBackdropBorderColor(NS.UnpackColor(NS.BorderIron))
+        local fAcc = CreateFrame("Frame", nil, f, bt)
+        fAcc:SetAllPoints(f)
+        fAcc:SetFrameLevel((f:GetFrameLevel() or 2) + 1)
+        fAcc:EnableMouse(false)
+        fAcc:SetBackdrop({ edgeFile = NS.Media.GothicBorderAccent, edgeSize = 14 })
+        fAcc:SetBackdropBorderColor(NS.UnpackColor(P.amethyst, 0.90))
+        NS.AttachBreathe(fAcc, fAcc, 0.65, 1.0, 3.4)
+    end
+
+    if NS.IsModuleEnabled("animations") and f.CreateAnimationGroup then
+        local showAg = f:CreateAnimationGroup()
+        local fade = showAg:CreateAnimation("Alpha")
+        fade:SetFromAlpha(0)
+        fade:SetToAlpha(1)
+        fade:SetDuration(0.18)
+        fade:SetSmoothing("OUT")
+        f:HookScript("OnShow", function()
+            showAg:Stop()
+            showAg:Play()
+        end)
+        showAg:Play()
     end
 
     -- Recessed gothic header strip matching reading panels
@@ -826,10 +872,12 @@ function NS:ToggleConfigFrame()
     strip:SetHeight(34)
 
     local rule = f:CreateTexture(nil, "OVERLAY", nil, 2)
-    rule:SetHeight(1)
-    rule:SetPoint("TOPLEFT", strip, "BOTTOMLEFT", 4, 0)
-    rule:SetPoint("TOPRIGHT", strip, "BOTTOMRIGHT", -4, 0)
-    rule:SetColorTexture(NS.UnpackColor(P.voidViolet, 0.90))
+    rule:SetHeight(10)
+    rule:SetPoint("LEFT", strip, "BOTTOMLEFT", 4, 0)
+    rule:SetPoint("RIGHT", strip, "BOTTOMRIGHT", -4, 0)
+    rule:SetTexture(NS.Media.Divider)
+    rule:SetVertexColor(NS.UnpackColor(P.amethyst, 0.85))
+    NS.AttachBreathe(f, rule, 0.62, 0.95, 3.4)
 
     local crest = f:CreateTexture(nil, "OVERLAY", nil, 3)
     crest:SetSize(18, 18)
@@ -884,13 +932,13 @@ function NS:ToggleConfigFrame()
     local pane = CreateFrame("Frame", nil, f, bt)
     pane:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -68)
     pane:SetPoint("TOPRIGHT", f, "TOPRIGHT", -16, -68)
-    pane:SetHeight(322)
+    pane:SetHeight(344)
     if pane.SetBackdrop then
         pane:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
         pane:SetBackdropColor(NS.UnpackColor(NS.PaneBg))
         pane:SetBackdropBorderColor(NS.UnpackColor(NS.PaneEdge))
     end
-    NS.AddCornerTicks(pane, P.amethyst, 7)
+    NS.AddCornerTicks(pane, P.amethyst, 18, 0.72)
 
     local dirty = false
     local reloadBtn, reloadLbl
@@ -918,10 +966,11 @@ function NS:ToggleConfigFrame()
         hdr:SetText(group.header)
 
         local sep = pane:CreateTexture(nil, "ARTWORK")
-        sep:SetHeight(1)
-        sep:SetPoint("TOPLEFT", pane, "TOPLEFT", 12, y - 15)
-        sep:SetPoint("TOPRIGHT", pane, "TOPRIGHT", -12, y - 15)
-        sep:SetColorTexture(NS.UnpackColor(P.voidViolet, 0.50))
+        sep:SetHeight(8)
+        sep:SetPoint("TOPLEFT", pane, "TOPLEFT", 10, y - 12)
+        sep:SetPoint("TOPRIGHT", pane, "TOPRIGHT", -10, y - 12)
+        sep:SetTexture(NS.Media.Divider)
+        sep:SetVertexColor(NS.UnpackColor(P.amethyst, 0.65))
         y = y - 20
 
         for i = 1, #group.items do
@@ -993,7 +1042,7 @@ function NS:ToggleConfigFrame()
         b:SetSize(w, h)
         local bc = borderColor or P.silverEdge
         if b.SetBackdrop then
-            b:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
+            b:SetBackdrop({ bgFile = NS.Media.ButtonPlate, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
             b:SetBackdropColor(NS.UnpackColor(NS.PaneBg))
             b:SetBackdropBorderColor(NS.UnpackColor(bc, 0.85))
         end
@@ -1188,10 +1237,16 @@ SlashCmdList["GRIMOIREUI"] = function(msg)
         end
         GrimoireUIDB.theme = target
         NS.Print("Theme set to " .. NS.ColorHex(NS.Themes[target].amethyst) .. NS.Themes[target].label .. "|r (type /reload to apply)")
+    elseif cmd == "casttest" then
+        if NS.TriggerCastBarPreview then
+            NS.TriggerCastBarPreview(arg)
+        else
+            NS.Print("CastBar module not loaded.")
+        end
     elseif cmd == "toggle" then
         local key = NS.NormalizeToggleKey(arg)
         if not key then
-            NS.Print("Unknown module '" .. arg .. "'. Valid: fonts, actionBars, endCaps, upperBarTray, unitFrames, castBar, minimap, tooltips, chat, panels.")
+            NS.Print("Unknown module '" .. arg .. "'. Valid: fonts, actionBars, endCaps, upperBarTray, unitFrames, castBar, minimap, tooltips, chat, panels, animations.")
             return
         end
         local cur = GrimoireUIDB.modules[key]
@@ -1202,7 +1257,7 @@ SlashCmdList["GRIMOIREUI"] = function(msg)
         end
         NS.Print(key .. " = " .. tostring(GrimoireUIDB.modules[key]) .. " (type /reload to apply)")
     else
-        NS.Print("Commands: /grimoire | /grimoire theme <name> | /grimoire toggle <module> | /grimoire inspect | /grimoire bars | /grimoire errors | /grimoire test")
+        NS.Print("Commands: /grimoire | /grimoire theme <name> | /grimoire toggle <module> | /grimoire casttest [cast|channel|interrupt] | /grimoire inspect | /grimoire bars | /grimoire errors | /grimoire test")
     end
 end
 

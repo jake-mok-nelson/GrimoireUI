@@ -113,8 +113,9 @@ local function CreateMinimapButton(ringAnimCtl)
     if P.recolorMinimapIcon and iconGlow.SetDesaturated then pcall(iconGlow.SetDesaturated, iconGlow, true) end
     iconGlow:SetVertexColor(NS.UnpackColor(P.rippleColor, 1))
     iconGlow:SetAlpha(0)
+    local animOn = NS.IsModuleEnabled("animations")
     local ig = nil
-    if btn.CreateAnimationGroup then
+    if animOn and btn.CreateAnimationGroup then
         ig = btn:CreateAnimationGroup()
         ig:SetLooping("REPEAT")
         local aIn = ig:CreateAnimation("Alpha")
@@ -140,6 +141,11 @@ local function CreateMinimapButton(ringAnimCtl)
     ring:SetPoint("CENTER")
     ring:SetTexture(NS.Media.UnitFrameRing)
     ring:SetVertexColor(NS.UnpackColor(P.ringRestTint, 1))
+    local ringGems = btn:CreateTexture(nil, "OVERLAY", nil, 1)
+    ringGems:SetAllPoints(ring)
+    ringGems:SetTexture(NS.Media.UnitFrameRingGems)
+    ringGems:SetVertexColor(NS.UnpackColor(P.amethyst, 1))
+    NS.AttachBreathe(btn, ringGems, 0.58, 1.0, 3.2)
 
     -- Emanating hover ripples anchored to the button, rendered below neighboring icons
     local rippleLayer = CreateFrame("Frame", nil, mm)
@@ -148,8 +154,12 @@ local function CreateMinimapButton(ringAnimCtl)
     rippleLayer:SetFrameLevel(mmLevel + 4)
     rippleLayer:EnableMouse(false)
 
-    local wave1Tex, wave1Anim = MakeEmanatingWave(rippleLayer, 36, P.rippleColor, 1.8)
-    local wave2Tex, wave2Anim = MakeEmanatingWave(rippleLayer, 36, P.rippleAltColor, 1.8)
+    local wave1Tex, wave1Anim
+    local wave2Tex, wave2Anim
+    if animOn then
+        wave1Tex, wave1Anim = MakeEmanatingWave(rippleLayer, 36, P.rippleColor, 1.8)
+        wave2Tex, wave2Anim = MakeEmanatingWave(rippleLayer, 36, P.rippleAltColor, 1.8)
+    end
     local hoverGen = 0
 
     btn:SetScript("OnEnter", function(self)
@@ -201,8 +211,8 @@ local function CreateMinimapButton(ringAnimCtl)
         if wave2Anim then
             wave2Anim:Stop()
         end
-        wave1Tex:SetAlpha(0)
-        wave2Tex:SetAlpha(0)
+        if wave1Tex then wave1Tex:SetAlpha(0) end
+        if wave2Tex then wave2Tex:SetAlpha(0) end
         if ringAnimCtl and ringAnimCtl.setHover then
             ringAnimCtl.setHover(false)
         end
@@ -302,23 +312,25 @@ NS:RegisterModule("minimap", function()
         else
             local ring = mm:CreateTexture(nil, "OVERLAY", nil, 5)
             ring:SetTexture(NS.Media.MinimapRing)
+            -- Desaturate base ring so carved runes stay neutral silver at rest on every theme (no purple clash)
+            if ring.SetDesaturated then
+                pcall(ring.SetDesaturated, ring, true)
+            end
             ring:SetPoint("CENTER", mm, "CENTER", 0, 0)
             local w, h = mm:GetSize()
             local rw, rh = (w and w > 20) and (w * 1.72) or 306, (h and h > 20) and (h * 1.72) or 306
             -- MinimapRing inner cutout diameter is ~56.2% of canvas (spires extend outward)
             ring:SetSize(rw, rh)
 
-            -- Occasional GPU-only rune-breath pulse (zero OnUpdate / Lua CPU cost).
-            -- Violet-weighted ADD tint lights up the carved runes (~2.6x brighter) over dark stone.
+            -- GPU-only rune-only mask overlay (zero OnUpdate / Lua CPU cost, stone spires stay neutral).
+            -- BLEND tint preserves the active theme's exact hue instead of washing silver out toward white.
             local pulse = mm:CreateTexture(nil, "OVERLAY", nil, 6)
-            pulse:SetTexture(NS.Media.MinimapRing)
+            pulse:SetTexture(NS.Media.MinimapRunes)
             pulse:SetPoint("CENTER", mm, "CENTER", 0, 0)
             pulse:SetSize(rw, rh)
-            pulse:SetBlendMode("ADD")
-            if P.recolorMinimapIcon and pulse.SetDesaturated then pcall(pulse.SetDesaturated, pulse, true) end
             pulse:SetVertexColor(NS.UnpackColor(P.pulseColor, 1))
             pulse:SetAlpha(0)
-            if mm.CreateAnimationGroup then
+            if NS.IsModuleEnabled("animations") and mm.CreateAnimationGroup then
                 local ag = mm:CreateAnimationGroup()
                 ag:SetLooping("REPEAT")
                 local fadeIn = ag:CreateAnimation("Alpha")
@@ -326,33 +338,33 @@ NS:RegisterModule("minimap", function()
                 fadeIn:SetOrder(1)
                 fadeIn:SetStartDelay(15)
                 fadeIn:SetFromAlpha(0)
-                fadeIn:SetToAlpha(0.45)
+                fadeIn:SetToAlpha(0.55)
                 fadeIn:SetDuration(1.8)
                 fadeIn:SetSmoothing("IN_OUT")
                 local fadeOut = ag:CreateAnimation("Alpha")
                 fadeOut:SetTarget(pulse)
                 fadeOut:SetOrder(2)
-                fadeOut:SetFromAlpha(0.45)
+                fadeOut:SetFromAlpha(0.55)
                 fadeOut:SetToAlpha(0)
                 fadeOut:SetDuration(2.2)
                 fadeOut:SetSmoothing("IN_OUT")
                 ag:Play()
 
-                -- Faster, brighter rune surge when hovering the settings button
+                -- Vivid theme-matched rune surge when hovering the settings button
                 local hoverAg = mm:CreateAnimationGroup()
                 hoverAg:SetLooping("REPEAT")
                 local hIn = hoverAg:CreateAnimation("Alpha")
                 hIn:SetTarget(pulse)
                 hIn:SetOrder(1)
-                hIn:SetFromAlpha(0.20)
-                hIn:SetToAlpha(0.82)
+                hIn:SetFromAlpha(0.60)
+                hIn:SetToAlpha(1.0)
                 hIn:SetDuration(0.9)
                 hIn:SetSmoothing("IN_OUT")
                 local hOut = hoverAg:CreateAnimation("Alpha")
                 hOut:SetTarget(pulse)
                 hOut:SetOrder(2)
-                hOut:SetFromAlpha(0.82)
-                hOut:SetToAlpha(0.20)
+                hOut:SetFromAlpha(1.0)
+                hOut:SetToAlpha(0.60)
                 hOut:SetDuration(0.9)
                 hOut:SetSmoothing("IN_OUT")
 
@@ -368,6 +380,13 @@ NS:RegisterModule("minimap", function()
                             pulse:SetAlpha(0)
                             ag:Play()
                         end
+                    end,
+                }
+            else
+                ringAnimCtl = {
+                    setHover = function(on)
+                        pulse:SetVertexColor(NS.UnpackColor(on and P.rippleColor or P.pulseColor, 1))
+                        pulse:SetAlpha(on and 0.75 or 0)
                     end,
                 }
             end

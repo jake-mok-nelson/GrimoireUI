@@ -77,28 +77,27 @@ end
 NS.WHITE_TEX = "Interface\\Buttons\\WHITE8x8"
 local slotBgs = setmetatable({}, { __mode = "k" })
 
-function NS.AddCornerTicks(parent, color, len)
-    if not NS.IsSafeObject(parent) then
+function NS.AddCornerTicks(parent, color, len, alpha)
+    if not NS.IsSafeObject(parent) or parent._grimoireTicks then
         return
     end
-    local r, g, b, a = NS.UnpackColor(color or P.amethyst, 0.75)
-    local l = len or 7
+    parent._grimoireTicks = true
+    local r, g, b, a = NS.UnpackColor(color or P.amethyst, alpha or 0.78)
+    local sz = math.max(12, len or 18)
     local corners = {
-        { p = "TOPLEFT",     h = { l, 1, 0, 0 }, v = { 1, l, 0, 0 } },
-        { p = "TOPRIGHT",    h = { l, 1, 0, 0 }, v = { 1, l, 0, 0 } },
-        { p = "BOTTOMLEFT",  h = { l, 1, 0, 0 }, v = { 1, l, 0, 0 } },
-        { p = "BOTTOMRIGHT", h = { l, 1, 0, 0 }, v = { 1, l, 0, 0 } },
+        { p = "TOPLEFT",     ox = 1,  oy = -1, tc = { 0, 1, 0, 1 } },
+        { p = "TOPRIGHT",    ox = -1, oy = -1, tc = { 1, 0, 0, 1 } },
+        { p = "BOTTOMLEFT",  ox = 1,  oy = 1,  tc = { 0, 1, 1, 0 } },
+        { p = "BOTTOMRIGHT", ox = -1, oy = 1,  tc = { 1, 0, 1, 0 } },
     }
     for i = 1, #corners do
         local c = corners[i]
-        local ht = parent:CreateTexture(nil, "OVERLAY", nil, 3)
-        ht:SetColorTexture(r, g, b, a)
-        ht:SetSize(c.h[1], c.h[2])
-        ht:SetPoint(c.p, parent, c.p, c.h[3], c.h[4])
-        local vt = parent:CreateTexture(nil, "OVERLAY", nil, 3)
-        vt:SetColorTexture(r, g, b, a)
-        vt:SetSize(c.v[1], c.v[2])
-        vt:SetPoint(c.p, parent, c.p, c.v[3], c.v[4])
+        local t = parent:CreateTexture(nil, "OVERLAY", nil, 3)
+        t:SetTexture(NS.Media.CornerOrnament)
+        t:SetTexCoord(c.tc[1], c.tc[2], c.tc[3], c.tc[4])
+        t:SetVertexColor(r, g, b, a)
+        t:SetSize(sz, sz)
+        t:SetPoint(c.p, parent, c.p, c.ox, c.oy)
     end
 end
 
@@ -132,7 +131,7 @@ function NS.StyleFlatButton(btn, borderColor, bgColor, hoverBorder)
     plate:SetFrameLevel(math.max(0, (btn:GetFrameLevel() or 2) - 1))
     plate:EnableMouse(false)
     if plate.SetBackdrop then
-        plate:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
+        plate:SetBackdrop({ bgFile = NS.Media.ButtonPlate, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
         plate:SetBackdropColor(NS.UnpackColor(bg))
         plate:SetBackdropBorderColor(NS.UnpackColor(bc, 0.85))
     end
@@ -245,33 +244,96 @@ function NS.ApplyGothicBackdrop(frame, opts)
     bg:SetFrameLevel(math.max(0, lvl + (opts.levelOffset or -1)))
 
     if bg.SetBackdrop then
+        local usesGothicEdge = (not opts.edgeFile) or (opts.edgeFile == NS.Media.GothicBorder)
+        local edgeSz = opts.edgeSize or (usesGothicEdge and 18 or 1)
         if opts.edgeFile or opts.bgFile then
             bg:SetBackdrop({
                 bgFile = opts.bgFile or NS.Media.GrimoireBg,
                 edgeFile = opts.edgeFile or NS.Media.GothicBorder,
-                edgeSize = opts.edgeSize or 1,
+                edgeSize = edgeSz,
                 insets = { left = opts.inset or 0, right = opts.inset or 0, top = opts.inset or 0, bottom = opts.inset or 0 },
             })
         else
-            bg:SetBackdrop(NS.BuildBackdropSpec(opts.edgeSize or 18, opts.inset or 4))
+            bg:SetBackdrop(NS.BuildBackdropSpec(edgeSz, opts.inset or 4))
         end
         bg:SetBackdropColor(NS.UnpackColor(opts.bg or NS.BgSlate, opts.bgAlpha))
         bg:SetBackdropBorderColor(NS.UnpackColor(opts.border or NS.BorderIron, opts.borderAlpha))
+
+        -- Synchronized theme-tinted accent mask (inlay & corner gems) on GothicBorder frames
+        if usesGothicEdge then
+            local acc = bg._grimoireAccent
+            if not acc then
+                acc = CreateFrame("Frame", nil, bg, NS.GetBackdropTemplate())
+                acc:EnableMouse(false)
+                if acc.SetPropagateMouseClicks then
+                    acc:SetPropagateMouseClicks(true)
+                end
+                bg._grimoireAccent = acc
+            end
+            acc:ClearAllPoints()
+            acc:SetAllPoints(bg)
+            acc:SetFrameLevel((bg.GetFrameLevel and bg:GetFrameLevel() or 0) + 1)
+            if acc.SetBackdrop then
+                acc:SetBackdrop({
+                    edgeFile = NS.Media.GothicBorderAccent,
+                    edgeSize = edgeSz,
+                })
+                acc:SetBackdropBorderColor(NS.UnpackColor(opts.accent or P.amethyst, opts.accentAlpha or 0.90))
+            end
+            acc:Show()
+            if opts.animate and not acc._grimoireBreathe then
+                acc._grimoireBreathe = NS.AttachBreathe(acc, acc, 0.65, 0.96, 3.6)
+            end
+        elseif bg._grimoireAccent then
+            bg._grimoireAccent:Hide()
+        end
     end
 
     if opts.headerLine then
         if not bg._grimoireRule then
             local rule = bg:CreateTexture(nil, "OVERLAY")
-            rule:SetHeight(1)
-            rule:SetPoint("TOPLEFT", bg, "TOPLEFT", 12, opts.headerOffset or -26)
-            rule:SetPoint("TOPRIGHT", bg, "TOPRIGHT", -12, opts.headerOffset or -26)
-            rule:SetColorTexture(NS.UnpackColor(opts.headerColor or P.voidViolet, 0.85))
+            rule:SetHeight(10)
+            rule:SetPoint("LEFT", bg, "TOPLEFT", 12, opts.headerOffset or -26)
+            rule:SetPoint("RIGHT", bg, "TOPRIGHT", -12, opts.headerOffset or -26)
+            rule:SetTexture(NS.Media.Divider)
+            rule:SetVertexColor(NS.UnpackColor(opts.headerColor or P.amethyst, 0.85))
             bg._grimoireRule = rule
         end
         bg._grimoireRule:Show()
     end
 
     return bg
+end
+
+---------------------------------------------------------------------------
+-- GPU-Only Animations (zero OnUpdate cost, gated by `animations` module)
+---------------------------------------------------------------------------
+
+function NS.AttachBreathe(owner, target, fromAlpha, toAlpha, duration, startDelay)
+    if not NS.IsModuleEnabled("animations") or not NS.IsSafeObject(owner) or not NS.IsSafeObject(target) or not owner.CreateAnimationGroup then
+        return nil
+    end
+    local ag = owner:CreateAnimationGroup()
+    ag:SetLooping("REPEAT")
+    local a1 = ag:CreateAnimation("Alpha")
+    a1:SetTarget(target)
+    a1:SetOrder(1)
+    if startDelay and startDelay > 0 then
+        a1:SetStartDelay(startDelay)
+    end
+    a1:SetFromAlpha(fromAlpha)
+    a1:SetToAlpha(toAlpha)
+    a1:SetDuration(duration)
+    a1:SetSmoothing("IN_OUT")
+    local a2 = ag:CreateAnimation("Alpha")
+    a2:SetTarget(target)
+    a2:SetOrder(2)
+    a2:SetFromAlpha(toAlpha)
+    a2:SetToAlpha(fromAlpha)
+    a2:SetDuration(duration)
+    a2:SetSmoothing("IN_OUT")
+    ag:Play()
+    return ag
 end
 
 ---------------------------------------------------------------------------
@@ -482,6 +544,7 @@ function NS.SkinWindow(frame, opts)
         headerLine = opts.headerLine ~= false,
         headerOffset = opts.headerOffset or -26,
         levelOffset = opts.levelOffset or -1,
+        animate = opts.animate ~= false,
     })
 
     NS.SkinTitle(frame)
@@ -498,12 +561,15 @@ function NS.SkinWindow(frame, opts)
         ring:SetTexture(NS.Media.UnitFrameRing)
         ring:SetPoint("CENTER", pc.portrait, "CENTER", 0, 0)
         local pw, ph = pc.portrait:GetSize()
-        if pw and pw > 10 then
-            ring:SetSize(pw * 1.24, ph * 1.24)
-        else
-            ring:SetSize(74, 74)
-        end
+        local rw, rh = (pw and pw > 10) and (pw * 1.24) or 74, (pw and pw > 10) and (ph * 1.24) or 74
+        ring:SetSize(rw, rh)
         pc._grimoireRing = ring
+        local gems = pc:CreateTexture(nil, "OVERLAY", nil, 6)
+        gems:SetTexture(NS.Media.UnitFrameRingGems)
+        gems:SetAllPoints(ring)
+        gems:SetVertexColor(NS.UnpackColor(P.amethyst, 1.0))
+        pc._grimoireRingGems = gems
+        NS.AttachBreathe(pc, gems, 0.58, 1.0, 3.2)
     end
 
     -- Bottom/side tabs
@@ -586,11 +652,15 @@ function NS.SkinActionButton(btn, opts)
         slotBgs[btn] = sbg
     end
 
-    -- Non-interactive wrought-iron border overlay
+    -- Non-interactive wrought-iron border overlay + theme accent mask
     local border = btn:CreateTexture(nil, "OVERLAY", nil, 2)
     border:SetTexture(NS.Media.ButtonFrame)
     border:SetAllPoints(btn)
     border:SetVertexColor(NS.UnpackColor(opts.borderColor or P.silverEdge))
+    local accent = btn:CreateTexture(nil, "OVERLAY", nil, 3)
+    accent:SetTexture(NS.Media.ButtonFrameAccent)
+    accent:SetAllPoints(btn)
+    accent:SetVertexColor(NS.UnpackColor(opts.accentColor or P.amethyst, 0.90))
     NS._skinnedButtons[btn] = border
 
     -- Theme-accent hover/active glow (desaturated first so Fel/Ember/Blood aren't tinted violet)
