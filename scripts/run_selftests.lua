@@ -46,6 +46,10 @@ end
 local allOk = true
 for _, tk in ipairs(NS.ThemeOrder) do
     NS.ApplyTheme(tk)
+    local s = NS.Palette.bgSlate
+    assert(math.max(s[1], s[2], s[3]) - math.min(s[1], s[2], s[3]) <= 0.12, tk .. " bgSlate too tinted")
+    local h, x = NS.Palette.healthGreen, NS.Palette.xpFill
+    assert(math.abs(h[1] - x[1]) + math.abs(h[2] - x[2]) + math.abs(h[3] - x[3]) >= 0.35, tk .. " xpFill too close to healthGreen")
     _G.GrimoireUIDB = { enabled = true, theme = tk, modules = {} }
     if not NS:RunSelfTests() then
         allOk = false

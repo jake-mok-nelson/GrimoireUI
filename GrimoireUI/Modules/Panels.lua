@@ -1020,9 +1020,9 @@ local function RefreshQuestAndGossipPanels()
             SkinDarkButton(details.BackFrame.BackButton)
         end
         SkinDarkButton(details.BackButton)
-        SkinDarkButton(details.AbandonButton)
-        SkinDarkButton(details.ShareButton)
-        SkinDarkButton(details.TrackButton)
+        SkinReadingButton(details.AbandonButton, "danger")
+        SkinReadingButton(details.ShareButton, "secondary")
+        SkinReadingButton(details.TrackButton, "primary")
         if NS.IsSafeObject(details.CompleteQuestFrame) then
             SkinDarkButton(details.CompleteQuestFrame.CompleteButton)
         end
