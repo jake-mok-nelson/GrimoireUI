@@ -2,7 +2,7 @@
 
 Gothic dark Warlock UI reskin for **World of Warcraft Forever** (`## Interface: 16001`) using the **Shadow / Soul Shard** palette, custom `.tga` textures, and bundled static gothic `.ttf` fonts.
 
-Scopes strictly to Blizzard UI elements (third-party addons like `Auctionator`, `Questie`, and `OpulentCastingBars` are left untouched).
+Scopes strictly to Blizzard UI elements (third-party addons like `Auctionator` and `Questie` are left untouched).
 
 ## Features
 - **Gothic Typography** — Bundled static `GothicHeader.ttf` & `GothicBody.ttf` with bone/ash text and semantic/rarity colors preserved.

@@ -277,7 +277,7 @@ NS.Defaults = {
         upperBarTray   = true,
         demonPortraits = true,
         animations     = true,
-        castBar        = "auto", -- "auto" skips Blizzard castbar when OpulentCastingBars is loaded
+        castBar        = true,
     },
 }
 
@@ -471,19 +471,8 @@ function NS.ShouldSkinCastBar()
     if not GrimoireUIDB or not GrimoireUIDB.enabled then
         return false
     end
-    local mode = GrimoireUIDB.modules and GrimoireUIDB.modules.castBar
-    if mode == true then
-        return true
-    elseif mode == false then
-        return false
-    end
-    local loaded = false
-    if C_AddOns and C_AddOns.IsAddOnLoaded then
-        loaded = C_AddOns.IsAddOnLoaded("OpulentCastingBars") and true or false
-    elseif IsAddOnLoaded then
-        loaded = IsAddOnLoaded("OpulentCastingBars") and true or false
-    end
-    return not loaded
+    local m = GrimoireUIDB.modules
+    return m ~= nil and m.castBar ~= nil and m.castBar ~= false
 end
 
 local function CopyDefaults(dst, src)
@@ -810,6 +799,7 @@ local MODULE_GROUPS = {
         header = "Unit Frames & Map",
         items = {
             { key = "unitFrames",     label = "Unit Frames & Elite Wings" },
+            { key = "castBar",        label = "Soulforge Cast Bar" },
             { key = "demonPortraits", label = "Gothic Demon Pet Avatars" },
             { key = "minimap",        label = "Minimap Gothic Ring" },
         },
@@ -838,7 +828,7 @@ function NS:ToggleConfigFrame()
     local P = NS.Palette
     local bt = NS.GetBackdropTemplate and NS.GetBackdropTemplate() or nil
     local f = CreateFrame("Frame", "GrimoireUIConfigFrame", UIParent, bt)
-    f:SetSize(320, 542)
+    f:SetSize(320, 564)
     f:SetPoint("CENTER")
     f:SetFrameStrata("DIALOG")
     f:EnableMouse(true)
@@ -947,7 +937,7 @@ function NS:ToggleConfigFrame()
     local pane = CreateFrame("Frame", nil, f, bt)
     pane:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -68)
     pane:SetPoint("TOPRIGHT", f, "TOPRIGHT", -16, -68)
-    pane:SetHeight(344)
+    pane:SetHeight(366)
     if pane.SetBackdrop then
         pane:SetBackdrop({ bgFile = NS.WHITE_TEX, edgeFile = NS.WHITE_TEX, edgeSize = 1 })
         pane:SetBackdropColor(NS.UnpackColor(NS.PaneBg))
@@ -1161,26 +1151,30 @@ function NS:ToggleConfigFrame()
         themeMenu:Hide()
     end)
 
-    -- Castbar mode button (auto / on / off) with hover feedback
-    local castBtn, castLbl = MakeFlatBtn("", 288, 26, P.voidViolet)
-    castBtn:SetPoint("TOPLEFT", themeBtn, "BOTTOMLEFT", 0, -8)
-    local function UpdateCastLabel()
-        local m = GrimoireUIDB.modules.castBar
-        local txt = m == "auto" and "Auto (skip if OpulentCastingBars)" or (m and "Always On" or "Off")
-        castLbl:SetText("Blizzard Castbar: " .. NS.ColorHex(P.amethyst) .. txt .. "|r")
+    -- Cast bar positioning row (Move/Lock + Reset)
+    local moveCastBtn, moveCastLbl = MakeFlatBtn("", 198, 26, P.silverEdge)
+    moveCastBtn:SetPoint("TOPLEFT", themeBtn, "BOTTOMLEFT", 0, -8)
+    local function UpdateMoveCastLabel()
+        local unlocked = NS.IsCastBarUnlocked and NS.IsCastBarUnlocked()
+        moveCastLbl:SetText(unlocked and (NS.ColorHex(P.amethyst) .. "Lock Cast Bar|r") or "Move Cast Bar")
     end
-    UpdateCastLabel()
-    castBtn:SetScript("OnClick", function()
-        local m = GrimoireUIDB.modules.castBar
-        if m == "auto" then
-            GrimoireUIDB.modules.castBar = true
-        elseif m == true then
-            GrimoireUIDB.modules.castBar = false
-        else
-            GrimoireUIDB.modules.castBar = "auto"
+    UpdateMoveCastLabel()
+    f:HookScript("OnShow", UpdateMoveCastLabel)
+    moveCastBtn:SetScript("OnClick", function()
+        if not NS.SetCastBarUnlocked then
+            NS.Print("CastBar module not loaded.")
+            return
         end
-        UpdateCastLabel()
-        MarkDirty()
+        NS.SetCastBarUnlocked(not (NS.IsCastBarUnlocked and NS.IsCastBarUnlocked()))
+        UpdateMoveCastLabel()
+    end)
+
+    local resetCastBtn = MakeFlatBtn("Reset", 84, 26, P.silverEdge)
+    resetCastBtn:SetPoint("LEFT", moveCastBtn, "RIGHT", 6, 0)
+    resetCastBtn:SetScript("OnClick", function()
+        if NS.ResetCastBarPosition then
+            NS.ResetCastBarPosition()
+        end
     end)
 
     reloadBtn, reloadLbl = MakeFlatBtn("Reload UI", 139, 28, P.silverEdge)
@@ -1237,6 +1231,20 @@ SlashCmdList["GRIMOIREUI"] = function(msg)
         end
         GrimoireUIDB.theme = target
         NS.Print("Theme set to " .. NS.ColorHex(NS.Themes[target].amethyst) .. NS.Themes[target].label .. "|r (type /reload to apply)")
+    elseif cmd == "castbar" then
+        local subcmd = arg:lower()
+        if subcmd == "reset" and NS.ResetCastBarPosition then
+            NS.ResetCastBarPosition()
+        elseif (subcmd == "lock" or subcmd == "hide") and NS.SetCastBarUnlocked then
+            NS.SetCastBarUnlocked(false)
+            NS.Print("Cast bar locked.")
+        elseif NS.SetCastBarUnlocked then
+            local nextState = (subcmd == "move" or subcmd == "unlock") and true or not (NS.IsCastBarUnlocked and NS.IsCastBarUnlocked())
+            NS.SetCastBarUnlocked(nextState)
+            NS.Print(nextState and "Cast bar unlocked — drag to move, then /grimoire castbar lock." or "Cast bar locked.")
+        else
+            NS.Print("CastBar module not loaded.")
+        end
     elseif cmd == "casttest" then
         if NS.TriggerCastBarPreview then
             NS.TriggerCastBarPreview(arg)
@@ -1249,15 +1257,10 @@ SlashCmdList["GRIMOIREUI"] = function(msg)
             NS.Print("Unknown module '" .. arg .. "'. Valid: fonts, actionBars, endCaps, upperBarTray, unitFrames, castBar, minimap, tooltips, chat, panels, animations.")
             return
         end
-        local cur = GrimoireUIDB.modules[key]
-        if key == "castBar" then
-            GrimoireUIDB.modules[key] = (cur == "auto" and true) or (cur == true and false) or "auto"
-        else
-            GrimoireUIDB.modules[key] = not cur
-        end
+        GrimoireUIDB.modules[key] = not (GrimoireUIDB.modules[key] and true or false)
         NS.Print(key .. " = " .. tostring(GrimoireUIDB.modules[key]) .. " (type /reload to apply)")
     else
-        NS.Print("Commands: /grimoire | /grimoire theme <name> | /grimoire toggle <module> | /grimoire casttest [cast|channel|interrupt] | /grimoire inspect | /grimoire bars | /grimoire errors | /grimoire test")
+        NS.Print("Commands: /grimoire | /grimoire theme <name> | /grimoire toggle <module> | /grimoire castbar [move|lock|reset] | /grimoire casttest [cast|channel|interrupt] | /grimoire inspect | /grimoire bars | /grimoire errors | /grimoire test")
     end
 end
 

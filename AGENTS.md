@@ -9,7 +9,8 @@ Instructions for coding agents working on **GrimoireUI**, a standalone Gothic Da
   - `SkinHelpers.lua` — Shared `16001`-safe primitives (`IsSecret`, `IsSafeObject`, `SafeIsShown`, `SafeString`, `SafeHook`, `DesaturateAndTint`, `ApplyGothicBackdrop`, `SkinWindow`, `SkinCloseButton`, `SkinStatusBar`, `SkinActionButton` with recessed `slotBg` sockets & desaturated glow tinting, `FixHotKeyGlyph`, `StyleFlatButton`, `AddCornerTicks`) and `NS.WHITE_TEX`.
   - `Modules/Fonts.lua` — Static gothic font swaps & bone/ash recoloring on `FontObject`s.
   - `Modules/ActionBars.lua` — Action bar buttons, unified bottom gothic plinth rail (`GrimoireUIBottomPlinth`), toggleable upper-bar backing trays (`upperBarTray`), inward-anchored mute+overlay gargoyle end-caps, readable bone Micro Menu icons, XP / Rested XP styling & protection, `EditMode` hooks, `/grimoire bars`.
-  - `Modules/UnitFrames.lua` — Unit/pet frames, emerald HP fallbacks (including ToT), demon portraits, `EliteWings`, aura borders, auto-skip castbar when `OpulentCastingBars` is loaded.
+  - `Modules/UnitFrames.lua` — Unit/pet frames, emerald HP fallbacks (including ToT), demon portraits, `EliteWings`, aura borders.
+  - `Modules/CastBar.lua` — Toggleable animated Soulforge Rite cast bar with preview command (`/grimoire casttest`).
   - `Modules/Minimap.lua` — `MinimapRing` rune-breath idle pulse, visible Soul Shard settings button, GPU-only emanating hover ripples & rune surge.
   - `Modules/TooltipsAndChat.lua` — Tooltips, chat editboxes/tabs, `StaticPopup1..4`, `DropDownList1..3`, `Blizzard_Menu`.
   - `Modules/Panels.lua` — Reading panels (`QuestFrame`, `GossipFrame`, `QuestLogPopupDetailFrame`, `ItemTextFrame`), inline dark-ink lifting, `WorldMapFrame` & `QuestMapFrame`, bags (`ContainerFrameCombinedBags` / `ContainerFrame1..13`), `ObjectiveTrackerFrame`, LOD panels.
@@ -32,7 +33,7 @@ make clean     # Remove dist/ and scripts/__pycache__
 - **Verify after every change:** Always run `make test` (and `make install` when updating the live Proton client). Note explicitly if no host `lua`/`luacheck` binary is available so runtime checks remain in-game.
 
 ## Scope & Style
-- **Blizzard UI only:** Leave third-party addons (`Auctionator`, `Questie`, `OpulentCastingBars`, `Bobber's Trail`, etc.) untouched unless explicitly asked.
+- **Blizzard UI only:** Leave third-party addons (`Auctionator`, `Questie`, `Bobber's Trail`, etc.) untouched unless explicitly asked.
 - **Smallest complete change:** Reuse helpers/constants from `SkinHelpers.lua` instead of duplicating local colors or button chrome. Keep semantic colors (quest difficulty, item rarity, hostile red, rested blue, emerald health) intact.
 - **Exact file casing:** Linux/Proton paths are case-sensitive; match `.toc` and `Media/` paths identically.
 

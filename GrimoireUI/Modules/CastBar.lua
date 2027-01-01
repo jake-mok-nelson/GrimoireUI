@@ -13,6 +13,7 @@ local CHANNEL_TICK_COUNT = 5
 local state = {
     active = false,
     preview = false,
+    unlocked = false,
     channeling = false,
     notInterruptible = false,
     startTime = 0,
@@ -351,7 +352,7 @@ local function EnsureUI()
     f:SetMovable(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", function(self)
-        if state.preview then
+        if state.preview or state.unlocked then
             self:StartMoving()
         end
     end)
@@ -359,7 +360,9 @@ local function EnsureUI()
         self:StopMovingOrSizing()
         local pt, _, rpt, x, y = self:GetPoint()
         if GrimoireUIDB and pt and rpt and type(x) == "number" and type(y) == "number" then
-            GrimoireUIDB.castBarPos = { point = pt, relPoint = rpt, x = math.floor(x + 0.5), y = math.floor(y + 0.5) }
+            local rx, ry = math.floor(x + 0.5), math.floor(y + 0.5)
+            GrimoireUIDB.castBarPos = { point = pt, relPoint = rpt, x = rx, y = ry }
+            NS.Print(string.format("Cast bar position saved (%s, %d, %d)", tostring(pt), rx, ry))
         end
     end)
     f:EnableMouse(false)
@@ -636,23 +639,84 @@ local function SyncCastFromUnit(isChannel)
     return true
 end
 
+local suppressingBars = setmetatable({}, { __mode = "k" })
+
+local function ForceHiddenAlpha(bar)
+    if suppressingBars[bar] then
+        return
+    end
+    suppressingBars[bar] = true
+    bar:SetAlpha(0)
+    suppressingBars[bar] = nil
+end
+
 local function SuppressBlizzardCastBar()
-    for _, barName in ipairs({ "PlayerCastingBarFrame", "CastingBarFrame" }) do
+    for _, barName in ipairs({
+        "PlayerCastingBarFrame",
+        "CastingBarFrame",
+        "OverlayPlayerCastingBarFrame",
+        "GamepadPlayerCastingBarFrame",
+    }) do
         local bar = _G[barName]
         if NS.IsSafeObject(bar) then
-            bar:SetAlpha(0)
+            ForceHiddenAlpha(bar)
             if bar.HookScript then
-                bar:HookScript("OnShow", function(self)
-                    self:SetAlpha(0)
+                bar:HookScript("OnShow", ForceHiddenAlpha)
+            end
+            if hooksecurefunc and bar.SetAlpha then
+                hooksecurefunc(bar, "SetAlpha", function(self, a)
+                    if not suppressingBars[self] and not NS.IsSecret(a) and type(a) == "number" and a > 0 then
+                        ForceHiddenAlpha(self)
+                    end
                 end)
             end
         end
     end
 end
 
--- Public preview command (/grimoire casttest [cast|channel|interrupt])
+-- Public preview & positioning controls (/grimoire casttest | /grimoire castbar move|lock|reset)
+function NS.IsCastBarUnlocked()
+    return state.unlocked and true or false
+end
+
+function NS.SetCastBarUnlocked(unlock)
+    EnsureUI()
+    if unlock then
+        state.unlocked = true
+        state.preview = false
+        state.active = false
+        state.finishing = false
+        state.finishKind = nil
+        ui.frame:SetScript("OnUpdate", nil)
+        ui.frame:SetAlpha(1)
+        ui.frame:EnableMouse(true)
+        ui.spellName:SetText("Drag Cast Bar")
+        ui.timer:SetText("Unlocked")
+        ui.icon:SetTexture(DEFAULT_ICON)
+        ApplyChromeTint(false, false)
+        ShowChannelTicks(false)
+        SetProgress(0.65, nil, nil)
+        ui.frame:Show()
+        StartLiveAnims()
+    else
+        state.unlocked = false
+        HideBar()
+    end
+end
+
+function NS.ResetCastBarPosition()
+    if GrimoireUIDB then
+        GrimoireUIDB.castBarPos = nil
+    end
+    EnsureUI()
+    ui.frame:ClearAllPoints()
+    ui.frame:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, 175)
+    NS.Print("Cast bar position reset to default.")
+end
+
 function NS.TriggerCastBarPreview(mode)
     EnsureUI()
+    state.unlocked = false
     local m = (mode or "cast"):lower()
     if m ~= "channel" and m ~= "interrupt" then
         m = "cast"
@@ -684,7 +748,7 @@ NS:RegisterModule("castBar", function()
     ev:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_UPDATE", "player")
     ev:RegisterUnitEvent("UNIT_SPELLCAST_CHANNEL_STOP", "player")
     ev:SetScript("OnEvent", function(_, event)
-        if state.preview then
+        if state.preview or state.unlocked then
             return
         end
         if event == "UNIT_SPELLCAST_START" or event == "UNIT_SPELLCAST_DELAYED" then
