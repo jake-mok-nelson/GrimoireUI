@@ -5,7 +5,7 @@ local BAR_W, BAR_H = 320, 22
 local INNER_PAD = 2
 local INNER_W = BAR_W - INNER_PAD * 2
 local INNER_H = BAR_H - INNER_PAD * 2
-local SHIELD_GOLD = { 0.90, 0.74, 0.38, 1.0 }
+local SHIELD_GOLD = { 0.949, 0.867, 0.615, 1.0 } -- #F2DD9D pale ivory-gold (CVD-safe vs fel)
 local DEFAULT_ICON = "Interface\\Icons\\Spell_Shadow_ShadowBolt"
 local ICON_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local CHANNEL_TICK_COUNT = 5
@@ -373,7 +373,7 @@ local function EnsureUI()
             edgeSize = 1,
             insets = { left = 1, right = 1, top = 1, bottom = 1 },
         })
-        f:SetBackdropColor(0.05, 0.04, 0.08, 0.94)
+        f:SetBackdropColor(NS.UnpackColor(NS.BgSlate))
         f:SetBackdropBorderColor(NS.UnpackColor(P.silverEdge, 0.92))
     end
     f:Hide()
@@ -439,7 +439,7 @@ local function EnsureUI()
         local base = f:CreateTexture(nil, "OVERLAY", nil, 3)
         base:SetSize(1, INNER_H)
         base:SetPoint("LEFT", f, "LEFT", tx, 0)
-        base:SetColorTexture(0.95, 0.90, 1.0, 0.42)
+        base:SetColorTexture(NS.UnpackColor(P.boneText, 0.45))
         base:Hide()
 
         local flash = f:CreateTexture(nil, "OVERLAY", nil, 4)

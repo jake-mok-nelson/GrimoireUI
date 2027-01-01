@@ -81,10 +81,25 @@ local function ApplyEndCap(tex, isRight, show)
         cap:SetPoint("BOTTOM", tex, "BOTTOM", isRight and -22 or 22, -2)
         tex._grimoireCap = cap
         endCapSet[cap] = true -- prevent TintFrameRegions / scanners from tinting our gargoyle
+
+        local eyes = parent:CreateTexture(nil, "OVERLAY", nil, 5)
+        eyes:SetTexture(NS.Media.EndCapEyes)
+        eyes:SetAllPoints(cap)
+        eyes:SetTexCoord(isRight and 1 or 0, isRight and 0 or 1, 0, 1)
+        eyes:SetBlendMode("ADD")
+        eyes:SetVertexColor(NS.UnpackColor(P.amethyst, 0.95))
+        tex._grimoireCapEyes = eyes
+        endCapSet[eyes] = true
+        NS.AttachBreathe(parent, eyes, 0.35, 1.0, 2.2)
     end
     cap:SetTexture(NS.Media.EndCapLeft)
     cap:SetTexCoord(isRight and 1 or 0, isRight and 0 or 1, 0, 1)
     cap:SetVertexColor(1, 1, 1, 1)
+    local eyes = tex._grimoireCapEyes
+    if eyes then
+        eyes:SetTexCoord(isRight and 1 or 0, isRight and 0 or 1, 0, 1)
+        eyes:SetVertexColor(NS.UnpackColor(P.amethyst, 0.95))
+    end
 
     if not endCapSet[tex] then
         endCapSet[tex] = true
@@ -97,7 +112,11 @@ local function ApplyEndCap(tex, isRight, show)
     tex._grimoireLock = true
     tex:SetAlpha(0)
     tex._grimoireLock = false
-    cap:SetShown(show and NS.SafeIsShown(tex, true))
+    local capShown = show and NS.SafeIsShown(tex, true)
+    cap:SetShown(capShown)
+    if eyes then
+        eyes:SetShown(capShown)
+    end
 end
 
 local function CollectActionButtonParents()
@@ -659,6 +678,34 @@ local function BuildBottomBarPlinth()
         topAccent:SetPoint("TOPLEFT", bottomPlinth, "TOPLEFT", 1, -1)
         topAccent:SetPoint("TOPRIGHT", bottomPlinth, "TOPRIGHT", -1, -1)
         topAccent:SetColorTexture(NS.UnpackColor(P.voidViolet, 0.85))
+
+        -- Subtle ambient energy strip along the top edge (GPU-only, gated by `animations`)
+        local stripClip = CreateFrame("Frame", nil, bottomPlinth)
+        stripClip:SetHeight(2)
+        stripClip:SetPoint("TOPLEFT", bottomPlinth, "TOPLEFT", 1, -1)
+        stripClip:SetPoint("TOPRIGHT", bottomPlinth, "TOPRIGHT", -1, -1)
+        if stripClip.SetClipsChildren then
+            stripClip:SetClipsChildren(true)
+        end
+        local energy = stripClip:CreateTexture(nil, "OVERLAY", nil, 3)
+        energy:SetTexture(NS.Media.CastBarEnergy)
+        energy:SetHorizTile(true)
+        energy:SetBlendMode("ADD")
+        energy:SetVertexColor(NS.UnpackColor(P.amethyst, 0.38))
+        energy:SetPoint("TOPLEFT", stripClip, "TOPLEFT", 0, 0)
+        energy:SetHeight(2)
+        energy:SetWidth(1280)
+        if NS.IsModuleEnabled("animations") and stripClip.CreateAnimationGroup then
+            local sag = stripClip:CreateAnimationGroup()
+            sag:SetLooping("REPEAT")
+            local mv = sag:CreateAnimation("Translation")
+            mv:SetTarget(energy)
+            mv:SetOffset(-256, 0)
+            mv:SetDuration(6.5)
+            sag:Play()
+            NS.AttachBreathe(stripClip, energy, 0.22, 0.45, 3.0)
+        end
+        bottomPlinth._grimoireEnergy = energy
     end
 
     local anchors = {

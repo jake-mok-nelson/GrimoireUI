@@ -27,6 +27,13 @@ local function OverlayPortraitRing(portrait, sizeScale)
         ring:SetSize(64, 64)
     end
     portraitRings[portrait] = ring
+    local glow = parent:CreateTexture(nil, "BACKGROUND", nil, 1)
+    glow:SetTexture(NS.Media.VignetteGlow)
+    glow:SetBlendMode("ADD")
+    glow:SetPoint("CENTER", ring, "CENTER", 0, 0)
+    local gw, gh = ring:GetSize()
+    glow:SetSize((gw and gw > 8) and gw * 1.45 or 92, (gh and gh > 8) and gh * 1.45 or 92)
+    glow:SetVertexColor(NS.UnpackColor(P.amethyst, 0.16))
     local gems = parent:CreateTexture(nil, "OVERLAY", nil, 5)
     gems:SetTexture(NS.Media.UnitFrameRingGems)
     gems:SetAllPoints(ring)
@@ -224,9 +231,9 @@ local function UpdateEliteWings(frame)
     end
 
     if isElite then
-        wings:SetVertexColor(NS.UnpackColor(P.amethyst))
+        NS.DesaturateAndTint(wings, P.amethyst)
     else
-        wings:SetVertexColor(NS.UnpackColor(P.silverEdge))
+        NS.DesaturateAndTint(wings, P.silverEdge)
     end
     wings:Show()
 end

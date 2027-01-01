@@ -298,8 +298,32 @@ function NS.ApplyGothicBackdrop(frame, opts)
             rule:SetTexture(NS.Media.Divider)
             rule:SetVertexColor(NS.UnpackColor(opts.headerColor or P.amethyst, 0.85))
             bg._grimoireRule = rule
+
+            local crest = bg:CreateTexture(nil, "OVERLAY", nil, 1)
+            crest:SetSize(72, 18)
+            crest:SetPoint("CENTER", rule, "CENTER", 0, 0)
+            crest:SetTexture(NS.Media.HeaderCrest)
+            crest:SetVertexColor(NS.UnpackColor(opts.headerColor or P.amethyst, 0.92))
+            bg._grimoireHeaderCrest = crest
+            if opts.animate then
+                NS.AttachBreathe(bg, crest, 0.45, 1.0, 2.4)
+            end
         end
         bg._grimoireRule:Show()
+        if bg._grimoireHeaderCrest then
+            bg._grimoireHeaderCrest:Show()
+        end
+    end
+
+    if opts.vignette and not bg._grimoireVignette then
+        local vig = bg:CreateTexture(nil, "ARTWORK", nil, 0)
+        vig:SetTexture(NS.Media.VignetteGlow)
+        vig:SetBlendMode("ADD")
+        vig:SetPoint("TOPLEFT", bg, "TOPLEFT", 6, -4)
+        vig:SetPoint("TOPRIGHT", bg, "TOPRIGHT", -6, -4)
+        vig:SetHeight(72)
+        vig:SetVertexColor(NS.UnpackColor(opts.accent or P.amethyst, 0.09))
+        bg._grimoireVignette = vig
     end
 
     return bg
@@ -309,29 +333,59 @@ end
 -- GPU-Only Animations (zero OnUpdate cost, gated by `animations` module)
 ---------------------------------------------------------------------------
 
+local function AddAlphaStep(ag, target, order, fromA, toA, dur, smoothing, startDelay)
+    local a = ag:CreateAnimation("Alpha")
+    a:SetTarget(target)
+    a:SetOrder(order)
+    if startDelay and startDelay > 0 then
+        a:SetStartDelay(startDelay)
+    end
+    a:SetFromAlpha(fromA)
+    a:SetToAlpha(toA)
+    a:SetDuration(dur)
+    a:SetSmoothing(smoothing or "IN_OUT")
+    return a
+end
+
+-- GPU-only breathing curves differentiated per theme (zero OnUpdate cost).
 function NS.AttachBreathe(owner, target, fromAlpha, toAlpha, duration, startDelay)
     if not NS.IsModuleEnabled("animations") or not NS.IsSafeObject(owner) or not NS.IsSafeObject(target) or not owner.CreateAnimationGroup then
         return nil
     end
     local ag = owner:CreateAnimationGroup()
     ag:SetLooping("REPEAT")
-    local a1 = ag:CreateAnimation("Alpha")
-    a1:SetTarget(target)
-    a1:SetOrder(1)
-    if startDelay and startDelay > 0 then
-        a1:SetStartDelay(startDelay)
+    local theme = NS.ActiveTheme
+    local d = math.max(0.4, duration or 2.4)
+    local lo = fromAlpha or 0.4
+    local hi = toAlpha or 1.0
+    if theme == "fel" then
+        -- Unstable rapid fel surge
+        local sd = d * 0.62
+        AddAlphaStep(ag, target, 1, lo, hi, sd * 0.45, "OUT", startDelay)
+        AddAlphaStep(ag, target, 2, hi, lo + (hi - lo) * 0.22, sd * 0.25, "IN")
+        AddAlphaStep(ag, target, 3, lo + (hi - lo) * 0.22, hi, sd * 0.20, "OUT")
+        AddAlphaStep(ag, target, 4, hi, lo, sd * 0.45, "IN")
+    elseif theme == "ember" then
+        -- Warm candle-like dual flicker
+        local mid = lo + (hi - lo) * 0.58
+        AddAlphaStep(ag, target, 1, lo, hi, 0.42, "OUT", startDelay)
+        AddAlphaStep(ag, target, 2, hi, mid, 0.28, "IN_OUT")
+        AddAlphaStep(ag, target, 3, mid, hi * 0.94, 0.34, "OUT")
+        AddAlphaStep(ag, target, 4, hi * 0.94, lo, 0.85, "IN_OUT")
+    elseif theme == "blood" then
+        -- Double-beat heartbeat pulse + rest
+        local dip = lo + (hi - lo) * 0.25
+        AddAlphaStep(ag, target, 1, lo, hi, 0.16, "OUT", startDelay)
+        AddAlphaStep(ag, target, 2, hi, dip, 0.18, "IN")
+        AddAlphaStep(ag, target, 3, dip, hi * 0.88, 0.16, "OUT")
+        AddAlphaStep(ag, target, 4, hi * 0.88, lo, 0.42, "IN")
+        AddAlphaStep(ag, target, 5, lo, lo, 1.05, "NONE")
+    else
+        -- Shadow: slow hypnotic void breath
+        local sd = d * 1.25
+        AddAlphaStep(ag, target, 1, lo, hi, sd, "IN_OUT", startDelay)
+        AddAlphaStep(ag, target, 2, hi, lo, sd, "IN_OUT")
     end
-    a1:SetFromAlpha(fromAlpha)
-    a1:SetToAlpha(toAlpha)
-    a1:SetDuration(duration)
-    a1:SetSmoothing("IN_OUT")
-    local a2 = ag:CreateAnimation("Alpha")
-    a2:SetTarget(target)
-    a2:SetOrder(2)
-    a2:SetFromAlpha(toAlpha)
-    a2:SetToAlpha(fromAlpha)
-    a2:SetDuration(duration)
-    a2:SetSmoothing("IN_OUT")
     ag:Play()
     return ag
 end
@@ -369,6 +423,7 @@ function NS.SkinCloseButton(btn)
     x:SetSize(12, 12)
     x:SetPoint("CENTER")
     x:SetTexture(NS.Media.CloseBtn)
+    if x.SetDesaturated then pcall(x.SetDesaturated, x, true) end
     x:SetVertexColor(NS.UnpackColor(P.silverEdge))
     btn._grimoireCloseTex = x
 
@@ -545,7 +600,28 @@ function NS.SkinWindow(frame, opts)
         headerOffset = opts.headerOffset or -26,
         levelOffset = opts.levelOffset or -1,
         animate = opts.animate ~= false,
+        vignette = opts.vignette ~= false,
     })
+
+    -- Subtle GPU fade-in settle matching /grimoire popup (skip protected frames to stay taint-free)
+    if NS.IsModuleEnabled("animations") and frame.CreateAnimationGroup and frame.HookScript and not frame._grimoireShowAnim then
+        local isProt = frame.IsProtected and frame:IsProtected()
+        local animTarget = (not isProt) and frame or frame._grimoireBg
+        if NS.IsSafeObject(animTarget) then
+            frame._grimoireShowAnim = true
+            local showAg = frame:CreateAnimationGroup()
+            local fade = showAg:CreateAnimation("Alpha")
+            fade:SetTarget(animTarget)
+            fade:SetFromAlpha(0)
+            fade:SetToAlpha(1)
+            fade:SetDuration(0.18)
+            fade:SetSmoothing("OUT")
+            frame:HookScript("OnShow", function()
+                showAg:Stop()
+                showAg:Play()
+            end)
+        end
+    end
 
     NS.SkinTitle(frame)
 
@@ -683,6 +759,16 @@ function NS.SkinActionButton(btn, opts)
                 ct:SetBlendMode("ADD")
                 if ct.SetDesaturated then pcall(ct.SetDesaturated, ct, true) end
                 ct:SetVertexColor(NS.UnpackColor(P.amethyst, 0.95))
+            end
+        end
+        if btn.SetPushedTexture then
+            btn:SetPushedTexture(NS.Media.ButtonGlow)
+            local pt = btn.GetPushedTexture and btn:GetPushedTexture()
+            if NS.IsSafeObject(pt) then
+                pt:SetAllPoints(btn)
+                pt:SetBlendMode("ADD")
+                if pt.SetDesaturated then pcall(pt.SetDesaturated, pt, true) end
+                pt:SetVertexColor(NS.UnpackColor(P.rippleColor or P.amethyst, 1.0))
             end
         end
     end

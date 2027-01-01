@@ -10,40 +10,41 @@ NS.Version = (type(metaVersion) == "string" and metaVersion ~= "") and metaVersi
 
 NS.ThemeOrder = { "shadow", "fel", "ember", "blood" }
 
+-- Mutable accent slots retain legacy shadow names: `amethyst` = primary accent, `voidViolet` = deep accent.
 NS.Themes = {
     shadow = {
         label                  = "Shadow / Soul Shard",
         bgPrimary              = { 0.051, 0.039, 0.071, 0.94 }, -- #0D0A12
-        bgInset                = { 0.086, 0.067, 0.122, 0.90 }, -- #16111F
+        bgInset                = { 0.114, 0.094, 0.153, 0.90 }, -- #1D1827
         ironTint               = { 0.227, 0.200, 0.278, 1.00 }, -- #3A3347
         silverEdge             = { 0.427, 0.384, 0.490, 1.00 }, -- #6D627D
-        amethyst               = { 0.608, 0.365, 0.898, 1.00 }, -- #9B5DE5 (primary accent)
-        voidViolet             = { 0.369, 0.169, 0.592, 1.00 }, -- #5E2B97 (deep accent)
+        amethyst               = { 0.653, 0.418, 0.941, 1.00 }, -- #A76BF0 (primary accent, AA on stone)
+        voidViolet             = { 0.370, 0.170, 0.594, 1.00 }, -- #5E2B97 (deep accent)
         boneText               = { 0.902, 0.863, 0.941, 1.00 }, -- #E6DCF0
         ashText                = { 0.808, 0.780, 0.839, 1.00 }, -- #CEC7D6
-        smokeText              = { 0.478, 0.439, 0.533, 1.00 }, -- #7A7088
-        crimson                = { 0.722, 0.161, 0.239, 1.00 }, -- #B8293D
+        smokeText              = { 0.579, 0.542, 0.633, 1.00 }, -- #948AA1 (AA on dark surfaces)
+        crimson                = { 0.952, 0.247, 0.300, 1.00 }, -- #F33F4C (danger/debuff/interrupt)
         healthGreen            = { 0.161, 0.639, 0.361, 1.00 }, -- #29A35C
         borderIron             = { 0.620, 0.575, 0.680, 1.00 }, -- cool pewter on neutral GothicBorder.tga
         bgSlate                = { 1.000, 1.000, 1.000, 0.96 }, -- preserves GrimoireBg.tga
-        paneBg                 = { 0.086, 0.067, 0.122, 0.94 },
+        paneBg                 = { 0.114, 0.094, 0.153, 0.94 },
         paneEdge               = { 0.360, 0.300, 0.440, 0.80 },
-        sectionHeader          = { 0.760, 0.600, 0.950, 1.00 },
-        headerStrip            = { 0.110, 0.085, 0.155, 0.94 },
+        sectionHeader          = { 0.768, 0.607, 0.959, 1.00 },
+        headerStrip            = { 0.145, 0.118, 0.196, 0.94 },
         closePlateBg           = { 0.110, 0.085, 0.160, 0.92 },
         btnHoverBg             = { 0.145, 0.105, 0.210, 0.96 },
         btnDirtyBg             = { 0.180, 0.100, 0.280, 0.96 },
         slotBg                 = { 0.055, 0.042, 0.082, 0.82 },
-        plinthBg               = { 0.058, 0.044, 0.086, 0.90 },
+        plinthBg               = { 0.082, 0.067, 0.118, 0.90 },
         plinthEdge             = { 0.427, 0.384, 0.490, 0.72 },
         trayBg                 = { 0.055, 0.042, 0.082, 0.52 },
-        xpFill                 = { 0.640, 0.360, 0.960, 1.00 },
-        xpRested               = { 0.200, 0.580, 0.960, 0.78 },
+        xpFill                 = { 0.353, 0.271, 0.820, 1.00 }, -- #5A45D1 indigo XP (clear of accent & rested)
+        xpRested               = { 0.322, 0.759, 0.964, 0.78 }, -- #52C2F6 bright sky (CVD-safe vs XP)
         buffBorder             = { 0.780, 0.750, 0.850, 0.90 },
         tooltipBorderSecondary = { 0.560, 0.680, 0.480, 1.00 },
-        haloColor              = { 0.620, 0.280, 0.980, 1.00 },
-        pulseColor             = { 0.580, 0.240, 0.960, 1.00 },
-        rippleColor            = { 0.720, 0.360, 1.000, 1.00 },
+        haloColor              = { 0.653, 0.380, 0.980, 1.00 },
+        pulseColor             = { 0.620, 0.340, 0.960, 1.00 },
+        rippleColor            = { 0.740, 0.440, 1.000, 1.00 },
         rippleAltColor         = { 0.600, 0.250, 0.960, 1.00 },
         ringRestTint           = { 0.880, 0.720, 1.000, 1.00 },
         ringHoverTint          = { 1.000, 0.860, 1.000, 1.00 },
@@ -53,76 +54,76 @@ NS.Themes = {
         label                  = "Fel / Affliction",
         -- 60% charcoal obsidian substrate, 30% weathered iron/brass, 10% chartreuse-fel emission
         bgPrimary              = { 0.055, 0.059, 0.057, 0.94 }, -- #0E0F0E
-        bgInset                = { 0.086, 0.094, 0.089, 0.90 }, -- #161817
+        bgInset                = { 0.110, 0.122, 0.114, 0.90 }, -- #1C1F1D
         ironTint               = { 0.240, 0.248, 0.242, 1.00 },
         silverEdge             = { 0.440, 0.435, 0.415, 1.00 },
-        amethyst               = { 0.380, 0.890, 0.260, 1.00 }, -- #61E342 chartreuse fel glow
-        voidViolet             = { 0.165, 0.480, 0.155, 1.00 }, -- #2A7A27 deep fel jade
+        amethyst               = { 0.431, 0.819, 0.156, 1.00 }, -- #6ED128 chartreuse fel (tamed from L 81%)
+        voidViolet             = { 0.094, 0.427, 0.098, 1.00 }, -- #186D19 deep fel jade
         boneText               = { 0.929, 0.902, 0.847, 1.00 }, -- #EDE6D8 warm parchment bone
         ashText                = { 0.812, 0.796, 0.761, 1.00 },
-        smokeText              = { 0.502, 0.494, 0.467, 1.00 },
-        crimson                = { 0.780, 0.180, 0.240, 1.00 },
+        smokeText              = { 0.571, 0.561, 0.530, 1.00 }, -- #928F87 (AA on dark surfaces)
+        crimson                = { 0.952, 0.247, 0.300, 1.00 }, -- #F33F4C (danger/debuff/interrupt)
         healthGreen            = { 0.161, 0.639, 0.361, 1.00 },
         borderIron             = { 0.600, 0.585, 0.550, 1.00 }, -- neutral-warm aged iron
         bgSlate                = { 0.910, 0.920, 0.905, 0.96 }, -- stone slate, no mint wash
-        paneBg                 = { 0.082, 0.088, 0.084, 0.94 },
+        paneBg                 = { 0.110, 0.122, 0.114, 0.94 },
         paneEdge               = { 0.360, 0.350, 0.320, 0.80 },
-        sectionHeader          = { 0.820, 0.690, 0.410, 1.00 }, -- aged brass secondary accent
-        headerStrip            = { 0.105, 0.112, 0.107, 0.94 },
+        sectionHeader          = { 0.832, 0.701, 0.422, 1.00 }, -- aged brass secondary accent
+        headerStrip            = { 0.141, 0.153, 0.145, 0.94 },
         closePlateBg           = { 0.105, 0.112, 0.107, 0.92 },
         btnHoverBg             = { 0.115, 0.175, 0.110, 0.96 },
         btnDirtyBg             = { 0.130, 0.225, 0.115, 0.96 },
         slotBg                 = { 0.055, 0.059, 0.057, 0.82 },
-        plinthBg               = { 0.059, 0.063, 0.060, 0.90 },
+        plinthBg               = { 0.082, 0.090, 0.085, 0.90 },
         plinthEdge             = { 0.440, 0.435, 0.415, 0.72 },
         trayBg                 = { 0.055, 0.059, 0.057, 0.52 },
-        xpFill                 = { 0.590, 0.370, 0.860, 1.00 }, -- soul-violet XP (clear of HP & fel)
-        xpRested               = { 0.200, 0.620, 0.920, 0.78 },
+        xpFill                 = { 0.555, 0.327, 0.821, 1.00 }, -- #8E53D1 soul-violet XP (clear of HP & fel)
+        xpRested               = { 0.322, 0.759, 0.964, 0.78 }, -- #52C2F6 bright sky (CVD-safe vs XP)
         buffBorder             = { 0.760, 0.745, 0.710, 0.90 },
         tooltipBorderSecondary = { 0.740, 0.630, 0.380, 1.00 },
-        haloColor              = { 0.360, 0.920, 0.280, 1.00 },
-        pulseColor             = { 0.340, 0.900, 0.260, 1.00 },
-        rippleColor            = { 0.480, 0.980, 0.380, 1.00 },
-        rippleAltColor         = { 0.220, 0.740, 0.220, 1.00 },
-        ringRestTint           = { 0.660, 0.940, 0.620, 1.00 },
-        ringHoverTint          = { 0.860, 1.000, 0.800, 1.00 },
+        haloColor              = { 0.420, 0.850, 0.180, 1.00 },
+        pulseColor             = { 0.400, 0.830, 0.160, 1.00 },
+        rippleColor            = { 0.520, 0.920, 0.280, 1.00 },
+        rippleAltColor         = { 0.240, 0.680, 0.160, 1.00 },
+        ringRestTint           = { 0.680, 0.920, 0.600, 1.00 },
+        ringHoverTint          = { 0.860, 1.000, 0.780, 1.00 },
         recolorMinimapIcon     = true,
     },
     ember = {
         label                  = "Ember / Destruction",
         -- 60% volcanic soot substrate, 30% forged iron/gold, 10% molten ember emission
         bgPrimary              = { 0.060, 0.055, 0.054, 0.94 }, -- #0F0E0E
-        bgInset                = { 0.096, 0.086, 0.082, 0.90 }, -- #181615
+        bgInset                = { 0.122, 0.110, 0.106, 0.90 }, -- #1F1C1B
         ironTint               = { 0.255, 0.238, 0.230, 1.00 },
         silverEdge             = { 0.465, 0.430, 0.405, 1.00 },
-        amethyst               = { 0.940, 0.450, 0.160, 1.00 }, -- #F07329 molten ember
-        voidViolet             = { 0.560, 0.180, 0.095, 1.00 }, -- #8F2E18 burnt crimson
+        amethyst               = { 0.986, 0.481, 0.158, 1.00 }, -- #FB7B28 molten ember
+        voidViolet             = { 0.537, 0.173, 0.068, 1.00 }, -- #892C11 burnt rust
         boneText               = { 0.929, 0.902, 0.847, 1.00 }, -- #EDE6D8 warm parchment bone
         ashText                = { 0.820, 0.792, 0.753, 1.00 },
-        smokeText              = { 0.515, 0.486, 0.458, 1.00 },
-        crimson                = { 0.780, 0.180, 0.180, 1.00 },
+        smokeText              = { 0.585, 0.556, 0.527, 1.00 }, -- #958E86 (AA on dark surfaces)
+        crimson                = { 0.941, 0.207, 0.363, 1.00 }, -- #F0355D carmine danger (distinct from ember)
         healthGreen            = { 0.161, 0.639, 0.361, 1.00 },
         borderIron             = { 0.625, 0.585, 0.555, 1.00 }, -- smoked forged iron
         bgSlate                = { 0.920, 0.895, 0.880, 0.96 }, -- soot slate, no salmon wash
-        paneBg                 = { 0.092, 0.082, 0.078, 0.94 },
+        paneBg                 = { 0.122, 0.110, 0.106, 0.94 },
         paneEdge               = { 0.390, 0.345, 0.315, 0.80 },
-        sectionHeader          = { 0.900, 0.760, 0.480, 1.00 }, -- pale amber-gold secondary accent
-        headerStrip            = { 0.118, 0.106, 0.100, 0.94 },
+        sectionHeader          = { 0.896, 0.763, 0.495, 1.00 }, -- pale amber-gold secondary accent
+        headerStrip            = { 0.153, 0.137, 0.133, 0.94 },
         closePlateBg           = { 0.118, 0.106, 0.100, 0.92 },
         btnHoverBg             = { 0.210, 0.125, 0.085, 0.96 },
         btnDirtyBg             = { 0.270, 0.145, 0.080, 0.96 },
         slotBg                 = { 0.062, 0.055, 0.052, 0.82 },
-        plinthBg               = { 0.066, 0.059, 0.056, 0.90 },
+        plinthBg               = { 0.090, 0.082, 0.078, 0.90 },
         plinthEdge             = { 0.465, 0.430, 0.405, 0.72 },
         trayBg                 = { 0.062, 0.055, 0.052, 0.52 },
-        xpFill                 = { 0.860, 0.660, 0.240, 1.00 }, -- antique gold XP (distinct from ember orange & HP)
-        xpRested               = { 0.240, 0.580, 0.940, 0.78 },
+        xpFill                 = { 0.882, 0.722, 0.271, 1.00 }, -- #E1B845 antique gold XP
+        xpRested               = { 0.300, 0.710, 0.968, 0.78 }, -- #4CB5F7 bright sky
         buffBorder             = { 0.775, 0.745, 0.710, 0.90 },
         tooltipBorderSecondary = { 0.780, 0.660, 0.420, 1.00 },
-        haloColor              = { 0.960, 0.460, 0.160, 1.00 },
-        pulseColor             = { 0.950, 0.420, 0.140, 1.00 },
-        rippleColor            = { 1.000, 0.560, 0.240, 1.00 },
-        rippleAltColor         = { 0.840, 0.300, 0.120, 1.00 },
+        haloColor              = { 0.986, 0.481, 0.158, 1.00 },
+        pulseColor             = { 0.960, 0.440, 0.140, 1.00 },
+        rippleColor            = { 1.000, 0.580, 0.260, 1.00 },
+        rippleAltColor         = { 0.860, 0.320, 0.120, 1.00 },
         ringRestTint           = { 0.980, 0.780, 0.600, 1.00 },
         ringHoverTint          = { 1.000, 0.880, 0.740, 1.00 },
         recolorMinimapIcon     = true,
@@ -131,37 +132,37 @@ NS.Themes = {
         label                  = "Blood / Crimson",
         -- 60% obsidian slate substrate, 30% wrought iron/gold, 10% scarlet blood emission
         bgPrimary              = { 0.060, 0.054, 0.057, 0.94 }, -- #0F0E0F
-        bgInset                = { 0.096, 0.082, 0.088, 0.90 }, -- #181516
+        bgInset                = { 0.122, 0.106, 0.114, 0.90 }, -- #1F1B1D
         ironTint               = { 0.252, 0.232, 0.240, 1.00 },
         silverEdge             = { 0.460, 0.420, 0.432, 1.00 },
-        amethyst               = { 0.820, 0.170, 0.260, 1.00 }, -- #D12B42 scarlet blood
-        voidViolet             = { 0.431, 0.078, 0.137, 1.00 }, -- #6E1423 dark wine
+        amethyst               = { 0.918, 0.252, 0.376, 1.00 }, -- #EA4060 blood crimson (AA on stone)
+        voidViolet             = { 0.506, 0.059, 0.169, 1.00 }, -- #810F2B dark wine
         boneText               = { 0.929, 0.902, 0.847, 1.00 }, -- #EDE6D8 warm parchment bone
         ashText                = { 0.816, 0.788, 0.761, 1.00 },
-        smokeText              = { 0.506, 0.482, 0.468, 1.00 },
-        crimson                = { 0.860, 0.200, 0.280, 1.00 },
+        smokeText              = { 0.582, 0.555, 0.540, 1.00 }, -- #948E8A (AA on dark surfaces)
+        crimson                = { 1.000, 0.516, 0.230, 1.00 }, -- #FF843B flame-amber danger (distinct from blood)
         healthGreen            = { 0.161, 0.639, 0.361, 1.00 },
         borderIron             = { 0.615, 0.575, 0.585, 1.00 }, -- cold wrought iron
         bgSlate                = { 0.915, 0.890, 0.895, 0.96 }, -- obsidian slate, no pink wash
-        paneBg                 = { 0.092, 0.078, 0.084, 0.94 },
+        paneBg                 = { 0.122, 0.106, 0.114, 0.94 },
         paneEdge               = { 0.380, 0.335, 0.350, 0.80 },
-        sectionHeader          = { 0.830, 0.710, 0.480, 1.00 }, -- tarnished gold secondary accent
-        headerStrip            = { 0.118, 0.100, 0.107, 0.94 },
+        sectionHeader          = { 0.835, 0.714, 0.484, 1.00 }, -- tarnished gold secondary accent
+        headerStrip            = { 0.153, 0.133, 0.141, 0.94 },
         closePlateBg           = { 0.118, 0.100, 0.107, 0.92 },
         btnHoverBg             = { 0.210, 0.100, 0.125, 0.96 },
         btnDirtyBg             = { 0.270, 0.110, 0.145, 0.96 },
         slotBg                 = { 0.062, 0.054, 0.057, 0.82 },
-        plinthBg               = { 0.066, 0.058, 0.062, 0.90 },
+        plinthBg               = { 0.090, 0.078, 0.084, 0.90 },
         plinthEdge             = { 0.460, 0.420, 0.432, 0.72 },
         trayBg                 = { 0.062, 0.054, 0.057, 0.52 },
-        xpFill                 = { 0.580, 0.340, 0.840, 1.00 }, -- royal violet XP (clear of blood red & HP)
-        xpRested               = { 0.220, 0.560, 0.950, 0.78 },
+        xpFill                 = { 0.549, 0.312, 0.803, 1.00 }, -- #8C50CD royal violet XP
+        xpRested               = { 0.322, 0.759, 0.964, 0.78 }, -- #52C2F6 bright sky (CVD-safe vs XP)
         buffBorder             = { 0.770, 0.740, 0.745, 0.90 },
         tooltipBorderSecondary = { 0.760, 0.650, 0.440, 1.00 },
-        haloColor              = { 0.880, 0.180, 0.300, 1.00 },
-        pulseColor             = { 0.860, 0.160, 0.280, 1.00 },
-        rippleColor            = { 0.960, 0.300, 0.420, 1.00 },
-        rippleAltColor         = { 0.700, 0.120, 0.220, 1.00 },
+        haloColor              = { 0.920, 0.240, 0.370, 1.00 },
+        pulseColor             = { 0.900, 0.220, 0.350, 1.00 },
+        rippleColor            = { 0.980, 0.360, 0.470, 1.00 },
+        rippleAltColor         = { 0.720, 0.140, 0.260, 1.00 },
         ringRestTint           = { 0.960, 0.720, 0.780, 1.00 },
         ringHoverTint          = { 1.000, 0.840, 0.880, 1.00 },
         recolorMinimapIcon     = true,
@@ -229,12 +230,15 @@ NS.Media = {
     GothicBorderAccent = NS.FormatTexturePath("GothicBorderAccent"),
     GrimoireBg         = NS.FormatTexturePath("GrimoireBg"),
     EndCapLeft         = NS.FormatTexturePath("EndCap_Left"),
+    EndCapEyes         = NS.FormatTexturePath("EndCap_Eyes"),
     ButtonFrame        = NS.FormatTexturePath("ButtonFrame"),
     ButtonFrameAccent  = NS.FormatTexturePath("ButtonFrameAccent"),
     ButtonPlate        = NS.FormatTexturePath("ButtonPlate"),
     ButtonGlow         = NS.FormatTexturePath("ButtonGlow"),
     CornerOrnament     = NS.FormatTexturePath("CornerOrnament"),
     Divider            = NS.FormatTexturePath("Divider"),
+    HeaderCrest        = NS.FormatTexturePath("HeaderCrest"),
+    VignetteGlow       = NS.FormatTexturePath("VignetteGlow"),
     CastBarFinial      = NS.FormatTexturePath("CastBarFinial"),
     CastBarEnergy      = NS.FormatTexturePath("CastBarEnergy"),
     CastBarSpark       = NS.FormatTexturePath("CastBarSpark"),
@@ -664,7 +668,7 @@ function NS:RunSelfTests()
 
     test("UnpackColor returns RGBA", function()
         local r, g, b, a = NS.UnpackColor(NS.Themes.shadow.amethyst)
-        assert(math.abs(r - 0.608) < 0.001 and math.abs(g - 0.365) < 0.001 and math.abs(b - 0.898) < 0.001 and a == 1.0)
+        assert(math.abs(r - 0.653) < 0.001 and math.abs(g - 0.418) < 0.001 and math.abs(b - 0.941) < 0.001 and a == 1.0)
         local _, _, _, ao = NS.UnpackColor(NS.Themes.shadow.bgPrimary, 0.5)
         assert(ao == 0.5)
     end)
@@ -886,6 +890,13 @@ function NS:ToggleConfigFrame()
     rule:SetVertexColor(NS.UnpackColor(P.amethyst, 0.85))
     NS.AttachBreathe(f, rule, 0.40, 1.0, 2.4)
 
+    local ruleCrest = f:CreateTexture(nil, "OVERLAY", nil, 3)
+    ruleCrest:SetSize(84, 21)
+    ruleCrest:SetPoint("CENTER", rule, "CENTER", 0, 0)
+    ruleCrest:SetTexture(NS.Media.HeaderCrest)
+    ruleCrest:SetVertexColor(NS.UnpackColor(P.amethyst, 0.92))
+    NS.AttachBreathe(f, ruleCrest, 0.45, 1.0, 2.4)
+
     local crest = f:CreateTexture(nil, "OVERLAY", nil, 3)
     crest:SetSize(18, 18)
     crest:SetPoint("LEFT", strip, "LEFT", 12, 0)
@@ -914,6 +925,7 @@ function NS:ToggleConfigFrame()
     closeTex:SetSize(12, 12)
     closeTex:SetPoint("CENTER")
     closeTex:SetTexture(NS.Media.CloseBtn)
+    if closeTex.SetDesaturated then pcall(closeTex.SetDesaturated, closeTex, true) end
     closeTex:SetVertexColor(NS.UnpackColor(P.silverEdge))
     close:SetScript("OnEnter", function()
         closeTex:SetVertexColor(NS.UnpackColor(P.crimson))
