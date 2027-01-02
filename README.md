@@ -48,4 +48,4 @@ sudo apt install -y lua-check lua5.1
 - `AGENTS.md` — Repo rules, architecture, and WoW Forever `16001` constraints
 - `scripts/install.sh` — Cleanly syncs `GrimoireUI/` into `Interface/AddOns/GrimoireUI`
 - `scripts/verify_addon.py` — Checks TGA format/alpha/8-slice orientation, static TTF headers, glyph coverage, folder cleanliness, TOC case sensitivity, and `16001` Lua guardrails
-- `.github/workflows/ci-release.yml` — Runs `make test` + headless `wowless` (`wowf` / `16001`) on pushes/PRs, and automatically tags & publishes a GitHub Release ZIP when `## Version:` in `GrimoireUI.toc` has no matching `v<version>` tag
+- `.github/workflows/ci-release.yml` — Runs `make test` + headless `wowless` (`wowf` / `16001`) on pushes/PRs; on unreleased `## Version:` or `v*` tag push, resolves the CurseForge Project ID from `vars.CF_PROJECT_ID` or `## X-Curse-Project-ID:` in `GrimoireUI.toc` and publishes via `BigWigsMods/packager@v2.7.0`

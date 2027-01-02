@@ -19,7 +19,7 @@ Instructions for coding agents working on **GrimoireUI**, a standalone Gothic Da
 - `scripts/verify_addon.py` — Stdlib-only off-client verifier (TGAs, 8-slice orientation, static TTFs, font glyph `cmap` coverage, clean folder, TOC case sensitivity, Lua balance & `16001` anti-patterns).
 - `scripts/run_selftests.lua` — Lua 5.1 runner executing `NS:RunSelfTests()` plus theme invariants (`bgSlate` channel spread `<= 0.12`, `xpFill` distinct from `healthGreen`, `amethyst` vs `crimson` OKLab `ΔE_OK >= 0.12`, and WCAG AA `>= 4.5:1` for `smokeText`, `amethyst`, and `crimson` on rendered `GrimoireBg.tga`) across all 4 themes.
 - `scripts/install.sh` — Syncs `GrimoireUI/` to WoW Forever `_forever_/Interface/AddOns/GrimoireUI` (supports path arg or `WOW_ADDONS_DIR`).
-- `.github/workflows/ci-release.yml` — Runs `make test` + headless `wowless` (`wowf` / `16001`), and publishes a GitHub Release on `main` when `## Version:` has no matching `v<version>` tag.
+- `.github/workflows/ci-release.yml` — Runs `make test` + headless `wowless` (`wowf` / `16001`; matches `ADDON_LOADED` `true|false`). On `main` push with an unreleased `## Version:` (or manual `v*` tag push), resolves the CurseForge Project ID from `vars.CF_PROJECT_ID` (override) or `## X-Curse-Project-ID:` in `GrimoireUI.toc`, creates/pushes an annotated `v<version>` tag, and publishes via `BigWigsMods/packager` `v2.7.0`.
 - `Makefile` — Entry point (`test`, `install`, `build`, `clean`).
 - `.luacheckrc` — WoW Lua 5.1 lint config (auto-run by `make test` when `luacheck` is installed).
 - `.pkgmeta` — Packaging config (ignores repo metadata/scripts; `GrimoireUI/` ships cleanly).
